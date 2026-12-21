@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Same Speed</title>
+<meta name="description" content="A black box runs at one speed. Every gate adds a camera trick that makes it look faster. Jump, crash, start over.">
+<meta property="og:title" content="Same Speed">
+<meta property="og:description" content="Everything looks faster. The box never speeds up.">
+<meta property="og:image" content="https://lexzeon.github.io/same-speed/cover.jpg">
+<meta property="og:url" content="https://lexzeon.github.io/same-speed/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23fff' d='M0 0h16v16H0z'/%3E%3Cpath d='M5 4h8v8H5zM1 5h3v1H1zM2 8h2v1H2zM0 11h4v1H0z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+
+<header id="top">
+  <span id="tries">Attempt 1</span>
+  <div id="bar" aria-hidden="true"></div>
+  <button id="pause">Pause</button>
+</header>
+
+<main id="stage">
+  <canvas id="view" aria-label="The game"></canvas>
+  <div class="pane"><p class="trick"></p><p class="note"></p></div>
+  <div class="pane"><p class="trick"></p><p class="note"></p></div>
+  <p id="big" role="status"></p>
+  <section id="card" hidden></section>
+</main>
+
+<aside id="menu">
+  <div class="cell" id="title">
+    <h1><span>Same</span><span>Speed</span></h1>
+    <p>Everything looks faster. The box never speeds up.</p>
+  </div>
+
+  <div id="home">
+    <button class="cell pick" id="solo"><b>Start to finish</b><span>One hit and you start over.</span></button>
+    <button class="cell pick" id="local"><b>Race on this screen</b><span>Black box against red box.</span></button>
+    <button class="cell pick" id="online"><b>Race online</b><span>Send a link. Up to four boxes.</span></button>
+    <div class="cell opts">
+      <p><kbd>Space</kbd>, click or tap to jump. Hold to keep jumping.</p>
+      <label><input type="checkbox" id="practice"> Practice: a crash only costs you this section</label>
+      <label id="fromRow" hidden>Start from <select id="from"></select></label>
+      <label><input type="checkbox" id="calm"> Steady camera, no shake, tilt or blur</label>
+      <label><input type="checkbox" id="sound"> Sound</label>
+    </div>
+  </div>
+
+  <div id="lobby" hidden>
+    <div class="cell" id="noRoom">
+      <button class="solid" id="create">Create a room</button>
+      <form id="joinForm">
+        <label for="code">Or enter a room code</label>
+        <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"><button class="solid">Join</button></div>
+      </form>
+      <p class="small">Players connect directly to each other, so their devices can see each other's network address. Play with people you know.</p>
+    </div>
+    <div class="cell" id="inRoom" hidden>
+      <p>Room code</p>
+      <p id="roomCode"></p>
+      <button class="solid" id="copy">Copy link</button>
+      <ul id="who"></ul>
+      <button class="solid" id="go">Start the race</button>
+      <p id="wait">Waiting for the host to start.</p>
+    </div>
+    <div class="cell"><p id="netNote" role="status"></p><button class="plain" id="back">Back</button></div>
+  </div>
+</aside>
+
+<script src="js/level.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/render.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/online.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
