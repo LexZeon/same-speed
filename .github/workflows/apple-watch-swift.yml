@@ -1,0 +1,36 @@
+name: Apple Watch - Swift Prototype
+
+on:
+  push:
+    branches:
+      - port/apple-watch
+    paths:
+      - "ports/apple-watch/experiments/swift/**"
+      - ".github/workflows/apple-watch-swift.yml"
+  pull_request:
+    paths:
+      - "ports/apple-watch/experiments/swift/**"
+      - ".github/workflows/apple-watch-swift.yml"
+  workflow_dispatch:
+
+jobs:
+  build-watch-simulator:
+    runs-on: macos-15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version and watchOS SDK
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Build watchOS Simulator app
+        run: |
+          xcodebuild \
+            -project ports/apple-watch/experiments/swift/SameSpeedWatch.xcodeproj \
+            -scheme SameSpeedWatch \
+            -sdk watchsimulator \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            build
