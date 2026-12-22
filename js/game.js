@@ -276,7 +276,12 @@ const options = () => {
 };
 for (const id of ['practice', 'calm', 'sound', 'fps', 'keyboard', 'touch', 'controller']) $(id).onchange = e => { saved[id] = e.target.checked; options(); };
 $('from').onchange = e => { saved.from = +e.target.value; store(); };
-$('openSettings').onclick = () => show('settings');
+$('openSettings').addEventListener('click', event => {
+  event.preventDefault();
+  options(); // Refresh the saved switches before showing the panel.
+  show('settings');
+  $('settings').scrollTop = 0;
+});
 $('settingsBack').onclick = () => show('home');
 $('checkpointToggle').onclick = () => { saved.checkpointOn = !(saved.checkpointOn !== false); options(); };
 $('solo').onclick = () => { Sound.wake(); begin('solo'); };
