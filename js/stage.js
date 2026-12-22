@@ -268,9 +268,13 @@ function drawRunner(R, course, eye, r, darkAt, time) {
         ox = x; oy = yy;
       }
 
-      // 🟢 HOW IT WORKS: Layered monochrome bulbs create a visible halo and a pulsing white center.
-      R.add(BOX, ox, oy, z, glowSize * 1.9, glowSize * 1.9, glowSize * 1.9, mix(ink, paper, .35 + pulse * .2));
-      R.add(BOX, ox, oy, z, glowSize * 1.35, glowSize * 1.35, glowSize * 1.35, paper);
+      // 🟢 HOW IT WORKS: Green voxel layers create the antenna's neon halo; the white core keeps it bright.
+      // 🟣 BEGINNER TIP: These RGB values affect only the antenna bulbs, not the runner or race physics.
+      const green = [0.12, 1, 0.18];
+      const mint = [0.58, 1, 0.48];
+      R.add(BOX, ox, oy, z, glowSize * 2.5, glowSize * 2.5, glowSize * 2.5, 0, 0, 0, 0, 0, 1, green);
+      R.add(BOX, ox, oy, z, glowSize * 1.65, glowSize * 1.65, glowSize * 1.65, 0, 0, 0, 0, 0, 1, mint);
+      R.add(BOX, ox, oy, z, glowSize * 1.05, glowSize * 1.05, glowSize * 1.05, paper);
       R.add(BOX, ox, oy, z, .105 + pulse * .035, .105 + pulse * .035, .105 + pulse * .035, paper, 0, ink, .025);
     }
   }
