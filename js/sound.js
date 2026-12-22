@@ -1,5 +1,5 @@
-// Music and effects, made on the spot. No audio files.
-// One block is one sixteenth note, so the bar lines on the track are the beat of the song.
+// 🟢 HOW IT WORKS: Music and sound effects are synthesized by the browser; the project does not need audio asset files.
+// 🟣 BEGINNER TIP: Keep this timing relationship in mind when changing tempo or adding beat-synced sounds.
 
 const Sound = {
   on: true, ctx: null, next: 0,
