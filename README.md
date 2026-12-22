@@ -59,7 +59,11 @@ The game is made with plain HTML, CSS, and JavaScript. The scripts are loaded di
 
 Online rooms use [PeerJS](https://peerjs.com) and its public PeerJS server to introduce players for a direct peer-to-peer connection. Other players in a room may be able to see your network address. **Only play with people you trust.** Some school, workplace, or restrictive networks may block peer-to-peer connections. PeerJS is not loaded until a player creates or joins a room.
 
-## Development
+## Storefront edition
+
+The free Community Edition is being prepared for an itch.io browser release. A separate five-level DLC pack is planned at a one-time price of **US$5**. The in-game DLC panel is a preview only; purchases and paid-level unlocking are not live yet.
+
+See [ITCH-IO-RELEASE.md](ITCH-IO-RELEASE.md) for the draft store description, browser requirements, packaging checklist, and release checks.
 
 ### Forge
 
