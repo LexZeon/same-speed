@@ -78,6 +78,14 @@ jobs:
             exit 1
           fi
 
+      - name: Run native runner gameplay audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          EDITOR="$(find /tmp/godot4vita -type f -name 'Godot4Vita*' -print -quit)"
+          chmod +x "$EDITOR"
+          "$EDITOR" --headless --path ports/ps-vita/godot --script res://tests/runner_audit.gd
+
       - name: Verify generated LiveArea image dimensions
         shell: bash
         run: |
