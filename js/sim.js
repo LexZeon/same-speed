@@ -1,6 +1,7 @@
-// The rules of the game: how the box moves, lands and crashes. No drawing here.
-// It runs in fixed steps, so the same presses always give the same run on every device.
+// 🟢 HOW IT WORKS: This file owns movement, jumping, landing, and collisions. It does not draw anything.
+// 🟢 HOW IT WORKS: Fixed steps make the same inputs produce the same simulation on different display refresh rates.
 
+// 🔴 DEBUG: If the box appears to accelerate, check the fixed-step loop in game.js before changing this value.
 const SPEED = 10;             // blocks per second. It never changes: that is the whole idea
 const BEAT = 4;               // blocks per beat, so 150 beats per minute
 const DT = 1 / 120;
@@ -11,6 +12,7 @@ const JUMP_V = 4 * JUMP_HEIGHT / JUMP_TIME, PAD_V = Math.sqrt(2 * GRAVITY * PAD_
 const STEP_UP = .3;           // clipping a block's top edge by less than this still counts as landing
 const BUFFER = 10, COYOTE = 4; // steps a press waits for the ground, and steps you can still jump after an edge
 
+// 🟢 HOW IT WORKS: Convert the readable character maps in level.js into fast lookup arrays for collision and drawing.
 function compileLevel(level) {
   const c = { solid: [], spike: [], pad: [], blocks: [], sections: [], length: 0, finish: 0 };
   let view = 'side', dark = 0, look = {}, x = 0;
@@ -73,6 +75,7 @@ class Cube {
     if (this.ground && this.c.pad[Math.floor(this.x)] === this.y) this.leap(PAD_V, 'pad');
     else if (want && (this.ground || this.coyote > 0)) this.leap(JUMP_V, 'jump');
 
+    // 🔴 DEBUG: lo/hi cover every track column touched by the box this step; collision bugs often start at these edges.
     const lo = Math.floor(this.x - .5 + 1e-6), hi = Math.floor(this.x + .5 - 1e-6), before = this.y;
     if (this.ground) {
       let held = false;
