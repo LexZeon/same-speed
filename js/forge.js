@@ -52,7 +52,7 @@
   // 🟢 HOW IT WORKS: Store a snapshot before each edit so Undo can restore the previous layout.
   const snapshot = () => JSON.stringify(map);
   const remember = () => { undo.push(snapshot()); if (undo.length > 60) undo.shift(); redo = []; };
-  const restore = value => { map = JSON.parse(value); draw(); refreshPreview(); };
+  const restore = value => { map = JSON.parse(value); map.cameraZones ||= []; selectedZone = selectedZone ? map.cameraZones.find(z => z.id === selectedZone.id) || null : null; draw(); refreshPreview(); };
   const setTool = next => {
     tool = next;
     document.querySelectorAll('.forge-tool').forEach(b => {
@@ -78,7 +78,7 @@
       if (found) selectZone(found);
       else {
         remember();
-        const zone = { id: 'zone-' + (++zoneNumber), start: x, end: Math.min(WIDTH, x + 3), camera: { ...cameraPresets.chase }, transition: 'smooth', duration: .7 };
+        const zone = { id: 'zone-' + Date.now() + '-' + (++zoneNumber), start: x, end: Math.min(WIDTH, x + 3), camera: { ...cameraPresets.chase }, transition: 'smooth', duration: .7 };
         map.cameraZones.push(zone);
         selectZone(zone);
         refreshPreview();
@@ -169,7 +169,7 @@
   };
   $('forgeUndo').onclick = () => { if (undo.length) { redo.push(snapshot()); restore(undo.pop()); } };
   $('forgeRedo').onclick = () => { if (redo.length) { undo.push(snapshot()); restore(redo.pop()); } };
-  $('forgeClear').onclick = () => { remember(); map = blank(); draw(); refreshPreview(); };
+  $('forgeClear').onclick = () => { remember(); map = blank(); selectedZone = null; $('forgeZonePanel').hidden = true; window.forgeCamera = null; draw(); refreshPreview(); };
   $('forgeSave').onclick = () => {
     try { localStorage.setItem('same-speed-forge', snapshot()); $('forgeStatus').textContent = 'Level saved on this device. Export a .same file to move or share it.'; }
     catch { $('forgeStatus').textContent = 'Browser save unavailable. Export a .same cartridge instead.'; }
