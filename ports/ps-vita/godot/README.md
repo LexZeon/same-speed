@@ -30,6 +30,12 @@ Open this folder in Wolff's Godot 4 Vita editor (v0.3 / Godot 4.8-dev7). The pro
 | Back / pause | Circle / START | Escape / P |
 | Hold jump | Hold Cross | Hold Space / Up / W |
 
+## Remote build from a phone
+
+The repository includes [a GitHub Actions workflow](../../../.github/workflows/vita-port-build.yml). It downloads the pinned Wolff v0.3 Linux editor, verifies its SHA-256, imports this project headlessly, exports a VPK, and uploads the VPK plus separate data folder as a workflow artifact. That lets us build without installing Godot on your phone.
+
+Open the fork's **Actions** tab and select **Vita port — validate and export** to inspect a run. A successful artifact is not proof of hardware compatibility.
+
 ## Important
 
-This is the first implementation pass, not a verified VPK. Desktop editor preview is not a Vita emulator. Validate each milestone on physical hardware, especially input mapping, renderer compatibility, and frame pacing.
+This is the first implementation pass, not yet a verified VPK. Desktop editor preview is not a Vita emulator. Validate each milestone on physical hardware, especially input mapping, renderer compatibility, and frame pacing.
