@@ -195,3 +195,14 @@ kbd { font: inherit; font-weight: 700; border: 2px solid var(--ink); padding: 0 
   .dlc-head { align-items: center; }
   .dlc-level { min-height: 68px; }
 }
+
+
+/* 🟢 HOW IT WORKS: Camera zones appear as striped column bands across all three editor rows. */
+.forge-tile.camera-zone { background-image: repeating-linear-gradient(135deg, #d8d8d8 0 4px, #999 4px 6px); border: 2px solid #111; }
+.forge-zone-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border: 2px solid #111; padding: 12px; margin: 12px 0; }
+.forge-zone-panel > div { display: grid; min-width: 125px; }
+.forge-zone-panel span, .forge-zone-panel label { font-size: 12px; font-weight: 700; }
+.forge-zone-panel label { display: flex; align-items: center; gap: 8px; }
+.forge-zone-panel input { width: 100px; accent-color: #111; }
+.forge-import-label { display: inline-flex; align-items: center; cursor: pointer; }
+@media (max-width: 560px) { .forge-zone-panel { align-items: stretch; flex-direction: column; } .forge-zone-panel label { justify-content: space-between; } }
