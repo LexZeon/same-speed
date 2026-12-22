@@ -243,7 +243,7 @@ func _input(event: InputEvent) -> void:
 				if event.position.y > 430.0:
 					mode = "menu"
 				else:
-					settings_index = 0 if event.position.y < 330.0 else 1
+					settings_index = int(clamp(floor((event.position.y - 196.0) / 72.0), 0.0, float(settings_items.size() - 1)))
 					_select_menu()
 		else:
 			jump_held = false
