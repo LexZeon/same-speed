@@ -1,10 +1,10 @@
-# Same Speed
+# Same Speed — Community Edition
 
 > **Everything looks faster. The box never speeds up.**
 
 Same Speed is a browser-based precision runner built around one unusual rule: the player moves at a constant **10 blocks per second**, while the camera, environment, and visual effects make that motion feel faster and more intense.
 
-This repository is **Wonka's development fork** of [LexZeon's original Same Speed project](https://github.com/LexZeon/same-speed). It preserves the original game's core idea and credits while providing a place to improve documentation, maintainability, accessibility, and future gameplay.
+This is **Same Speed: Community Edition**, maintained as **Wonka's community development fork** of [LexZeon's original Same Speed project](https://github.com/LexZeon/same-speed). It preserves the original game's core idea and upstream credits while providing a place for community-focused improvements, experiments, documentation, accessibility, and future gameplay.
 
 <p align="center">
   <a href="https://lexzeon.github.io/same-speed/"><strong>▶ Play the original game</strong></a>
