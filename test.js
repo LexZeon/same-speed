@@ -1,12 +1,50 @@
 // Run with: node test.js
 // Proves that the level can be finished, and shows how hard each section is.
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-const code = ['level', 'sim'].map(f => fs.readFileSync(path.join(__dirname, `js/${f}.js`), 'utf8')).join('\n');
-const { LEVEL, VIEWS, compileLevel, Cube, Bot, PER_BLOCK, SPEED } =
+const code = ['level', 'sim', 'cartridge'].map(f => fs.readFileSync(path.join(__dirname, `js/${f}.js`), 'utf8')).join('\n');
+const { LEVEL, VIEWS, compileLevel, Cube, Bot, PER_BLOCK, SPEED, parseCartridge } =
   vm.runInNewContext(code + '\n;({ LEVEL, VIEWS, compileLevel, Cube, Bot, PER_BLOCK, SPEED })', { console });
 
 const course = compileLevel(LEVEL), bot = new Bot(course), ms = 1000 / 120;
 for (const s of LEVEL) assert(!s.view || VIEWS[s.view], `${s.name}: there is no view called ${s.view}`);
+
+// 0. Camera zones are converted from section columns to world coordinates.
+const zoneCourse = compileLevel([
+  { name: 'Before zone', map: ['    ', '===='] },
+  { name: 'Zone section', cameraZones: [{ id: 'test-zone', start: 1, end: 3 }], map: ['    ', '===='] }
+]);
+assert.strictEqual(zoneCourse.cameraZones.length, 1);
+assert.strictEqual(zoneCourse.cameraZones[0].start, 5);
+assert.strictEqual(zoneCourse.cameraZones[0].end, 7);
+
+// 0b. Imported cartridges must have a valid version, layout, and safe camera values.
+const sampleCartridge = {
+  format: 'same-speed-cartridge',
+  version: 1,
+  name: 'Test course',
+  author: 'Test',
+  map: {
+    floor: Array(24).fill(true),
+    blocks: [4],
+    spikes: [8],
+    pads: [12],
+    cameraZones: [{
+      id: 'test-zone', start: 2, end: 5, transition: 'smooth', duration: .7,
+      camera: { yaw: 90, pitch: 27, fov: 56, size: 3, up: 1.2, ahead: 0, lead: 5, need: 2.2, roll: 0 }
+    }]
+  }
+};
+const imported = parseCartridge(JSON.stringify(sampleCartridge));
+assert.strictEqual(imported.name, 'Test course');
+assert.strictEqual(imported.map.cameraZones[0].camera.yaw, 90);
+const badVersion = { ...sampleCartridge, version: 2 };
+assert.throws(() => parseCartridge(badVersion), /Unsupported/);
+const badCamera = JSON.parse(JSON.stringify(sampleCartridge));
+badCamera.map.cameraZones[0].camera.yaw = 999;
+assert.throws(() => parseCartridge(badCamera), /Camera setting/);
+const overlappingZones = JSON.parse(JSON.stringify(sampleCartridge));
+overlappingZones.map.cameraZones.push({ ...overlappingZones.map.cameraZones[0], id: 'overlap', start: 4, end: 7 });
+assert.throws(() => parseCartridge(overlappingZones), /overlap/);
 
 // 1. The bot finishes, twice the same way, at constant speed.
 const play = () => {
