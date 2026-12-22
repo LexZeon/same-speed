@@ -20,7 +20,7 @@ The v0.3 release provides portable editors for Windows, Linux, and macOS, with a
 
 - Target viewport: **960 × 544**.
 - Renderer: **Compatibility**.
-- Start with simple CanvasItem/2D and very lightweight 3D validation.
+- Start with simple CanvasItem/2D and a separately toggleable, low-poly GXM 3D experiment. Keep 2D as the fallback.
 - Wolff's native GXM 2D canvas is the safest starting point.
 - GXM 3D is experimental; use only supported basic meshes/materials and profile on hardware.
 - CanvasItem shaders/materials and post-processing are limited or unsupported. Keep the experimental shader compiler disabled for release builds.
@@ -31,7 +31,7 @@ Read Wolff's release notes and limitations before adding effects or relying on a
 
 ## Current implementation
 
-The source project is in [`godot/`](godot/README.md). It already contains the original 18 course section layouts, constant-speed movement, fixed-step jumping, basic collisions, floor gaps, jump pads, checkpoint/restart logic, a title menu, section-select practice, and simple camera framing. This is a 2D adaptation designed around the port's native GXM canvas; the original browser edition's 3D presentation and advanced visual effects are not ported yet.
+The source project is in [`godot/`](godot/README.md). It includes an optional low-poly 3D course/player scene and a 2D fallback. The build workflow converts the approved Community Edition cover into indexed-PNG LiveArea assets. Rear touch remains blocked because Wolff v0.3 exposes front touch but not the rear panel to Godot. It already contains the original 18 course section layouts, constant-speed movement, fixed-step jumping, basic collisions, floor gaps, jump pads, checkpoint/restart logic, a title menu, section-select practice, and simple camera framing. This is a 2D adaptation designed around the port's native GXM canvas; the original browser edition's 3D presentation and advanced visual effects are not ported yet.
 
 ## Build target
 
