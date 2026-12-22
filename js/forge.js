@@ -106,7 +106,7 @@
   }
 
   document.querySelectorAll('.forge-tool').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
-  $('forgeBack').onclick = () => { window.forgeActive = false; window.forgeCamera = null; home(); };
+  $('forgeBack').onclick = () => { window.forgeActive = false; $('forgePreviewTag').hidden = true; window.forgeCamera = null; home(); };
   $('openForge').addEventListener('click', () => {
     window.forgeActive = true;
     $('forgePreviewTag').hidden = false;
