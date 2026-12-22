@@ -206,3 +206,8 @@ kbd { font: inherit; font-weight: 700; border: 2px solid var(--ink); padding: 0 
 .forge-zone-panel input { width: 100px; accent-color: #111; }
 .forge-import-label { display: inline-flex; align-items: center; cursor: pointer; }
 @media (max-width: 560px) { .forge-zone-panel { align-items: stretch; flex-direction: column; } .forge-zone-panel label { justify-content: space-between; } }
+
+.forge-project-fields { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+.forge-project-fields label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; }
+.forge-project-fields input { width: min(220px, 42vw); min-width: 0; border: 2px solid var(--ink); border-radius: 0; padding: 7px 8px; background: #fff; }
+@media (max-width: 560px) { .forge-project-fields { flex-direction: column; } .forge-project-fields label { justify-content: space-between; } .forge-project-fields input { width: 62%; } }
