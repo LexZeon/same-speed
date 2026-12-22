@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Same Speed</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.wonka15.samespeed.watch</string>
+	<key>CFBundleName</key>
+	<string>SameSpeedWatch</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>WKApplication</key>
+	<true/>
+	<key>WKCompanionAppBundleIdentifier</key>
+	<string>com.wonka15.samespeed</string>
+	<key>WKSupportsAlwaysOnDisplay</key>
+	<false/>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+</dict>
+</plist>
