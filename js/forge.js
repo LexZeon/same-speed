@@ -31,6 +31,7 @@
   const selectZone = zone => {
     selectedZone = zone || null;
     $('forgeZonePanel').hidden = !selectedZone;
+    if (!selectedZone) $('forgeCameraPanel').querySelector('h3').textContent = 'Camera lab';
     if (selectedZone) {
       window.forgeCamera = null;
       $('zoneRange').textContent = 'Columns ' + (selectedZone.start + 1) + '–' + selectedZone.end;
@@ -162,6 +163,7 @@
   $('zoneDuration').oninput = e => {
     if (selectedZone && selectedZone.transition !== 'cut') { selectedZone.duration = Number(e.target.value); refreshPreview(); }
   };
+  $('zoneDone').onclick = () => { selectedZone = null; $('forgeZonePanel').hidden = true; window.forgeCamera = { ...cameraPresets.side }; showCamera(true); applyCamera(cameraPresets.side); };
   $('zoneDelete').onclick = () => {
     if (!selectedZone) return;
     remember(); map.cameraZones = map.cameraZones.filter(z => z.id !== selectedZone.id);
