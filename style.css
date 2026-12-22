@@ -84,3 +84,29 @@ kbd { font: inherit; font-weight: 700; border: 2px solid var(--ink); padding: 0 
   #top { height: 34px; } .pane { padding: 10px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .trick.new { animation: none; } }
+
+
+/* 🟢 HOW IT WORKS: Forge is a separate editor panel; it does not replace the normal home screen or game canvas. */
+.forge-panel { width: 100%; padding: 18px 24px 24px; overflow: auto; background: var(--paper); }
+.forge-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+.forge-head h2 { font-size: 42px; font-weight: 900; line-height: 1; }
+.forge-head p { max-width: 34em; }
+.forge-kicker { font-size: 11px; font-weight: 800; letter-spacing: .12em; margin-bottom: 5px; }
+.forge-tools, .forge-actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+.forge-tool { padding: 8px 11px; border-width: 2px; }
+.forge-tool.active { background: var(--ink); color: var(--paper); }
+.forge-help, .forge-status, .forge-tip { font-size: 13px; margin: 8px 0; }
+.forge-board-wrap { overflow-x: auto; padding: 10px 0; }
+.forge-board { display: grid; grid-template-columns: repeat(24, minmax(23px, 1fr)); gap: 2px; min-width: 610px; padding: 8px; border: 2px solid var(--ink); background: #e8e8e8; }
+.forge-tile { min-width: 0; aspect-ratio: 1; border: 1px solid #aaa; background: #fff; padding: 0; display: grid; place-items: center; font-size: 13px; font-weight: 900; touch-action: manipulation; }
+.forge-tile.floor { background: #111; border-color: #111; }
+.forge-tile.block { background: #777; border: 2px solid #111; }
+.forge-tile.spike { background: #fff; color: #111; }
+.forge-tile.pad { background: #d9d9d9; color: #111; border: 2px dashed #111; }
+.forge-tile:focus-visible { outline: 3px solid #2674ff; outline-offset: 1px; }
+.forge-actions .solid, .forge-actions .plain { padding: 8px 11px; border-width: 2px; }
+.forge-tip { border-top: 1px solid #999; padding-top: 10px; }
+@media (max-width: 820px) {
+  .forge-panel { padding: 14px 16px; }
+  .forge-head h2 { font-size: 36px; }
+}
