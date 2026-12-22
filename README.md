@@ -35,7 +35,8 @@ The challenge is to read the track and time each jump while the presentation cha
 | --- | --- |
 | Jump | Space, click, or tap |
 | Keep jumping | Hold the jump control |
-| Pause / resume | P or Escape |
+| Pause / resume (solo and local race) | P or Escape |
+| Leave an online room | Leave button or Escape |
 | Restart a solo run | R |
 | Local player 1 | W or tap the upper half |
 | Local player 2 | Up Arrow or tap the lower half |
@@ -138,10 +139,7 @@ Please retain upstream attribution when redistributing or adapting this project.
 
 The repository's existing [MIT License](LICENSE) is retained from the upstream project. The copyright and permission notice is preserved; this fork does not claim sole authorship of the original work.
 
-Third-party components have their own terms:
-
-- **PeerJS** — MIT License.
-- **Archivo font** — SIL Open Font License, loaded from Google Fonts.
+Third-party components have their own terms. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the current dependency and font references.
 
 The MIT license for the project code does not replace the separate license terms for third-party fonts or components. Check the relevant upstream notices before redistributing bundled or modified third-party assets.
 
