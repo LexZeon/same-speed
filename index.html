@@ -49,6 +49,7 @@
     <button class="cell pick" id="local"><b>Race on this screen</b><span>Black box against red box.</span></button>
     <button class="cell pick" id="online"><b>Race online</b><span>Send a link. Up to four boxes.</span></button>
     <button class="cell pick" id="openForge"><b>Forge</b><span>Build, experiment and playtest your own levels.</span></button>
+    <button class="cell pick" id="openDlc"><b>DLC</b><span>Five exclusive bonus levels — one planned pack.</span></button>
     <div class="cell opts">
       <p><kbd>Space</kbd>, click or tap to jump. Hold to keep jumping.</p>
       <label><input type="checkbox" id="practice"> Practice: a crash only costs you this section</label>
@@ -57,6 +58,29 @@
       <label><input type="checkbox" id="sound"> Sound</label>
     </div>
   </div>
+
+  <section id="dlc" hidden class="dlc-panel">
+    <div class="dlc-head">
+      <div>
+        <p class="dlc-kicker">SAME SPEED · COMMUNITY EDITION</p>
+        <h2>Five-Level Pack</h2>
+        <p>Five extra challenges, built for the same constant-speed game.</p>
+      </div>
+      <button class="plain" id="dlcBack">Back</button>
+    </div>
+    <div class="dlc-price">
+      <div><span class="dlc-price-label">PLANNED ONE-TIME PRICE</span><strong>$5</strong></div>
+      <span class="dlc-status">COMING SOON</span>
+    </div>
+    <div class="dlc-levels" aria-label="Five planned bonus levels">
+      <div class="dlc-level"><span>01</span><b>Bonus Level One</b></div>
+      <div class="dlc-level"><span>02</span><b>Bonus Level Two</b></div>
+      <div class="dlc-level"><span>03</span><b>Bonus Level Three</b></div>
+      <div class="dlc-level"><span>04</span><b>Bonus Level Four</b></div>
+      <div class="dlc-level"><span>05</span><b>Bonus Level Five</b></div>
+    </div>
+    <p class="dlc-note">The pack is in development and is not available to purchase yet. When released, it will unlock inside Community Edition.</p>
+  </section>
 
   <div id="lobby" hidden>
     <div class="cell" id="noRoom">
