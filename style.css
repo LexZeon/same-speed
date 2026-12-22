@@ -128,3 +128,14 @@ kbd { font: inherit; font-weight: 700; border: 2px solid var(--ink); padding: 0 
 
 /* 🟢 HOW IT WORKS: This tag identifies the game canvas as the live Forge preview. */
 #forgePreviewTag { position: absolute; z-index: 3; top: 12px; left: 12px; padding: 6px 10px; background: #fff; color: #000; border: 2px solid #000; font-size: 11px; font-weight: 900; letter-spacing: .08em; pointer-events: none; }
+
+
+/* 🟢 HOW IT WORKS: Keep the live game view large and visible while Forge is open on phones. */
+.forge-head-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+#forgeCameraToggle { white-space: nowrap; }
+@media (max-width: 820px) and (orientation: portrait) {
+  body.home { grid-template: "stage" 42dvh "menu" minmax(0, 1fr) / minmax(0, 1fr); }
+  .forge-panel { padding: 14px 16px 24px; }
+  .forge-head { align-items: center; }
+  .forge-head-actions { flex-direction: column-reverse; align-items: stretch; }
+}
