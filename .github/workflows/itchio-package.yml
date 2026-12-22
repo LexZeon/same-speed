@@ -1,0 +1,71 @@
+name: Prepare itch.io HTML5 package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    # Keep storefront builds tied to the Community Edition main branch.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out Community Edition
+        uses: actions/checkout@v7
+
+      - name: Run the game checks
+        run: node test.js
+
+      - name: Build the browser upload ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          package_dir="$RUNNER_TEMP/same-speed-itch"
+          mkdir -p "$package_dir/js"
+
+          # The game entry point must sit at the ZIP root for itch.io HTML5.
+          cp index.html style.css "$package_dir/"
+          cp js/*.js "$package_dir/js/"
+          cp LICENSE THIRD-PARTY-NOTICES.md "$package_dir/"
+
+          cat > "$package_dir/README.txt" <<'EOF'
+          SAME SPEED: COMMUNITY EDITION
+
+          Browser game. Open index.html through itch.io or a modern browser
+          with WebGL 2 support.
+
+          CONTROLS
+          Jump: Space, click, or tap. Hold to keep jumping.
+          Pause/resume: P or Escape.
+          Restart a solo run: R.
+          Local player 1: W or tap the upper half.
+          Local player 2: Up Arrow or tap the lower half.
+
+          Online rooms require an internet connection.
+          See the itch.io project page for the full description and credits.
+          EOF
+
+          cd "$package_dir"
+          zip -qr "$GITHUB_WORKSPACE/same-speed-community-edition-html5.zip" .
+
+          # Keep the store cover separate from the playable game ZIP.
+          cp "$GITHUB_WORKSPACE/assets/same-speed-community-edition-cover.png" \
+            "$GITHUB_WORKSPACE/same-speed-itchio-store-cover.png"
+
+          unzip -l "$GITHUB_WORKSPACE/same-speed-community-edition-html5.zip"
+          unzip -p "$GITHUB_WORKSPACE/same-speed-community-edition-html5.zip" index.html >/dev/null
+
+      - name: Upload the prepared files
+        uses: actions/upload-artifact@v6
+        with:
+          name: same-speed-itchio-release-candidate
+          path: |
+            same-speed-community-edition-html5.zip
+            same-speed-itchio-store-cover.png
+          if-no-files-found: error
+          retention-days: 14
