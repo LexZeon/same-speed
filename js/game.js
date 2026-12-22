@@ -31,7 +31,7 @@ function begin(newMode, slots = [0]) {
   if (mode === 'solo') for (const r of mine) r.place(startX());
   $('card').hidden = true; $('big').textContent = '';
   document.body.classList.toggle('home', mode === 'demo'); document.body.classList.toggle('split', mode === 'local');
-  $('bar').innerHTML = course.sections.slice(1).map(s => `<i style="left:${s.start / course.finish * 100}%"></i>`).join('') + `<i class="checkpoint" style="left:${checkpointAt() / course.finish * 100}%" title="Checkpoint"></i>` + runners.map(r => `<b style="${paint(r)}"></b>`).join('');
+  $('bar').innerHTML = course.sections.slice(1).map(s => `<i style="left:${s.start / course.finish * 100}%"></i>`).join('') + (saved.checkpointOn !== false ? `<i class="checkpoint" style="left:${checkpointAt() / course.finish * 100}%" title="Checkpoint"></i>` : '') + runners.map(r => `<b style="${paint(r)}"></b>`).join('');
   $('tries').textContent = mode === 'solo' ? 'Attempt 1' : 'Race';
   $('pause').textContent = mode === 'online' ? 'Leave' : 'Pause';
   Sound.stop(); if (mode !== 'demo') { document.activeElement?.blur(); if (state === 'count') tickCount(); }
@@ -72,7 +72,7 @@ function tick() {
     r.oldX = c.x + r.coast; r.oldY = c.y;
     if (mode === 'demo') c.step(false, bot.wants(c)); else c.step(live && k.hold > 0, live && k.press);
     // 🟢 HOW IT WORKS: The single midpoint checkpoint activates only after the player safely crosses it.
-    if (mode === 'solo' && !saved.practice && !checkpointReached && !c.dead && c.x >= checkpointAt()) {
+    if (mode === 'solo' && saved.checkpointOn !== false && !saved.practice && !checkpointReached && !c.dead && c.x >= checkpointAt()) {
       checkpointReached = true;
       $('tries').textContent = 'Checkpoint!';
     }
@@ -94,7 +94,7 @@ function tick() {
 function revive(r) {
   const s = sectionAt(course, r.cube.x);
   if (mode === 'solo') { tries++; $('tries').textContent = `Attempt ${tries}${checkpointReached ? ' · CP' : ''}`; clock = 0; keys[0].press = false; }
-  const restartAt = mode === 'solo' && !saved.practice ? (checkpointReached ? checkpointAt() : 0) : s.start;
+  const restartAt = mode === 'solo' && !saved.practice ? (saved.checkpointOn !== false && checkpointReached ? checkpointAt() : 0) : s.start;
   r.place(restartAt); r.eye.cut(sectionAt(course, r.cube.x));
 }
 function remember(x) {
@@ -239,10 +239,15 @@ saved.calm ??= matchMedia('(prefers-reduced-motion: reduce)').matches; saved.sou
 $('from').append(...course.sections.slice(0, -1).map((s, i) => new Option(`${i + 1}. ${s.name}`, i)));
 const options = () => {
   $('practice').checked = !!saved.practice; $('calm').checked = !!saved.calm; $('sound').checked = !!saved.sound;
+  saved.checkpointOn ??= true;
+  $('checkpointToggle').textContent = `Checkpoint ${saved.checkpointOn ? 'ON' : 'OFF'}`;
+  $('checkpointToggle').setAttribute('aria-pressed', String(!!saved.checkpointOn));
+  $('checkpointToggle').setAttribute('aria-label', `Checkpoint ${saved.checkpointOn ? 'on' : 'off'}`);
   $('from').value = saved.from || 0; $('fromRow').hidden = !saved.practice; Sound.set(!!saved.sound); store();
 };
 for (const id of ['practice', 'calm', 'sound']) $(id).onchange = e => { saved[id] = e.target.checked; options(); };
 $('from').onchange = e => { saved.from = +e.target.value; store(); };
+$('checkpointToggle').onclick = () => { saved.checkpointOn = !(saved.checkpointOn !== false); options(); };
 $('solo').onclick = () => { Sound.wake(); begin('solo'); };
 $('local').onclick = () => { Sound.wake(); begin('local', [0, 1]); };
 $('online').onclick = () => { Sound.wake(); show('lobby'); };
