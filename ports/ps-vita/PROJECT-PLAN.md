@@ -82,7 +82,9 @@ Reference:
 - Project import and scene startup smoke test: passed.
 - Course-data audit: passed.
 - Runner gameplay audit: passed in run #26 — course data, speed, jump, landing, spikes, blocks, gap, jump pad, finish.
-- VPK export: previous baseline run passed and artifact contents were inspected.
+- VPK export and separate data-folder packaging: passed in run #26.
+- Run: https://github.com/Wonka15/same-speed/actions/runs/51171351248
+- Artifact: https://github.com/Wonka15/same-speed/actions/runs/51171351248/artifacts/17596135985
 - Hardware: not tested.
 
 For each physical test, record Vita model, firmware/homebrew environment, controls tested, FPS/frame pacing, memory, loading, audio, and installation results.
