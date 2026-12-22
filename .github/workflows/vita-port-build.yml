@@ -44,6 +44,13 @@ jobs:
           unzip -q /tmp/godot4vita.zip -d /tmp/godot4vita
           find /tmp/godot4vita -maxdepth 3 -type f -print | sort | head -80
 
+      - name: Prepare Vita LiveArea art from the Community Edition cover
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --user pillow
+          python3 ports/ps-vita/godot/tools/prepare_livearea.py
+
       - name: Import and validate Godot project
         shell: bash
         run: |
