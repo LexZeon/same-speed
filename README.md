@@ -149,7 +149,7 @@ For changes to movement, collisions, camera effects, or multiplayer, describe th
 This fork builds on the work in [LexZeon's original repository](https://github.com/LexZeon/same-speed).
 
 - **Wonka** — original game concept and creative direction.
-- **LexZeon** — original project implementation and hosting.
+- **LexZeon** — ran the AI and hosts the game.
 - **Claude by Anthropic** — AI-assisted implementation of the original project.
 - **Daniel Davis** — inspiration for the idea of making motion feel faster without changing its actual speed; not a project contributor.
 - **Rika** — helped shape early mode-planning discussions.
