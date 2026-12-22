@@ -247,33 +247,12 @@ function drawRunner(R, course, eye, r, darkAt, time) {
   R.add(BOX, px, y, lane, 1, 1, 1, ink, rgb ? .16 : ink ? .26 : .2, paper, .028, turn, st, rgb);
 
   if (L.antenna > .05) {
-    const t = r.tip, bx = px, by = y + .3;
-    const tx = px + (t.x - c.x - r.coast) * L.antenna;
-    const ty = py + (t.y - c.y) * L.antenna;
-    const pulse = .5 + .5 * Math.sin(time * 5.5);
-    const glowSize = .24 + pulse * .12;
-
-    // 🟢 HOW IT WORKS: Two matching antennae share the same spring motion, spaced across the box.
-    // 🟣 BEGINNER TIP: Change the Z offsets to move the antennae closer together or farther apart.
-    for (const side of [-1, 1]) {
-      const z = lane + side * .22;
-      const mx = bx + (tx - bx) * .15;
-      const my = ty + .12;
-      let ox = bx, oy = by;
-
-      for (let i = 1; i <= 7; i++) {
-        const u = i / 7, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), d = u * u;
-        const x = a * bx + b * mx + d * tx, yy = a * by + b * my + d * ty;
-        R.add(BOX, (x + ox) / 2, (yy + oy) / 2, z, Math.hypot(x - ox, yy - oy) + .03, .055, .055, ink, 0, 0, 0, Math.atan2(yy - oy, x - ox));
-        ox = x; oy = yy;
-      }
-
-      // 🟢 HOW IT WORKS: Layered monochrome bulbs create a visible halo and a pulsing white center.
-      // 🟢 HOW IT WORKS: STROKE makes a rounded voxel bulb; a vivid green shell surrounds its tiny white center.
-      // 🟣 BEGINNER TIP: Keep these dimensions small so the antenna ends in a lamp, not a chunky cube.
-      const bulb = .29 + pulse * .025;
-      R.add(STROKE, ox, oy, z, bulb, bulb, bulb, 0, 0, 0, 0, 0, 1, [.12, 1, .16]);
-      R.add(STROKE, ox, oy, z, .115, .115, .115, paper);
+    const t = r.tip, bx = px, by = y + .3, tx = px + (t.x - c.x - r.coast) * L.antenna, ty = py + (t.y - c.y) * L.antenna, mx = px + (tx - px) * .15, my = ty + .12;
+    let ox = bx, oy = by;
+    for (let i = 1; i <= 7; i++) {
+      const u = i / 7, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), d = u * u, x = a * bx + b * mx + d * tx, yy = a * by + b * my + d * ty;
+      R.add(BOX, (x + ox) / 2, (yy + oy) / 2, lane, Math.hypot(x - ox, yy - oy) + .03, .07, .07, ink, 0, 0, 0, Math.atan2(yy - oy, x - ox), 1, rgb); ox = x; oy = yy;
     }
+    for (const q of [0, TAU / 8]) R.add(BOX, ox, oy, lane, .2, .2, .2, ink, 0, 0, 0, q, 1, rgb);
   }
 }
