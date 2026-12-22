@@ -269,7 +269,9 @@ function drawRunner(R, course, eye, r, darkAt, time) {
       }
 
       // 🟢 HOW IT WORKS: Layered monochrome bulbs create a visible halo and a pulsing white center.
-      R.add(BOX, ox, oy, z, glowSize * 1.9, glowSize * 1.9, glowSize * 1.9, mix(ink, paper, .35 + pulse * .2));
+      // 🟢 HOW IT WORKS: Only the existing outer halo gets a soft neon-mint tint; the bulb shape and white core stay unchanged.
+      // 🟣 BEGINNER TIP: This pale green RGB value is intentionally restrained so it reads as light, not a solid green block.
+      R.add(BOX, ox, oy, z, glowSize * 1.9, glowSize * 1.9, glowSize * 1.9, mix(ink, paper, .35 + pulse * .2), 0, 0, 0, 0, 1, [.55, 1, .58]);
       R.add(BOX, ox, oy, z, glowSize * 1.35, glowSize * 1.35, glowSize * 1.35, paper);
       R.add(BOX, ox, oy, z, .105 + pulse * .035, .105 + pulse * .035, .105 + pulse * .035, paper, 0, ink, .025);
     }
