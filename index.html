@@ -76,7 +76,7 @@
   <section id="forge" hidden class="forge-panel">
     <div class="forge-head">
       <div><p class="forge-kicker">SAME SPEED WORKSHOP</p><h2>Forge</h2><p>Build a course and watch the game view update as you edit.</p></div>
-      <button class="plain" id="forgeBack">Back</button>
+      <div class="forge-head-actions"><button class="solid" id="forgeCameraToggle" aria-expanded="false">Open Camera Lab</button><button class="plain" id="forgeBack">Back</button></div>
     </div>
     <div class="forge-tools" aria-label="Building tools">
       <button class="solid forge-tool active" data-tool="floor">Floor</button>
@@ -91,7 +91,7 @@
       <button class="plain" id="forgeUndo">Undo</button><button class="plain" id="forgeRedo">Redo</button>
       <button class="plain" id="forgeClear">Clear</button><button class="solid" id="forgeSave">Save level</button>
       <button class="solid" id="forgePlay">▶ Playtest</button>
-      <button class="plain" id="forgeCameraToggle" aria-expanded="false">Experiment with camera</button>
+      
     </div>
     <section id="forgeCameraPanel" class="forge-camera" hidden aria-label="Camera experiment controls">
       <div class="forge-camera-head"><div><h3>Camera lab</h3><p>The game view updates live as you edit. Camera changes are temporary and do not affect level physics.</p></div><button class="plain" id="forgeCameraReset">Reset view</button></div>
