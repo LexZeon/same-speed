@@ -5,6 +5,30 @@
   const WIDTH = 24;
   const blank = () => ({ floor: Array(WIDTH).fill(true), blocks: [], spikes: [], pads: [] });
   let map = blank(), tool = 'floor', undo = [], redo = [];
+  let cameraOpen = false;
+  const cameraPresets = {
+    side: { yaw: 0, pitch: 2, fov: 18, size: 4.4, up: 1.7, ahead: .4, lead: 0, need: 7.5, roll: 0 },
+    chase: { yaw: 90, pitch: 27, fov: 56, size: 3, up: 1.2, ahead: 0, lead: 5, need: 2.2, roll: 0 },
+    low: { yaw: 62, pitch: 8, fov: 56, size: 2.7, up: 1.3, ahead: .25, lead: 4, need: 2.6, roll: 0 },
+    high: { yaw: 90, pitch: 50, fov: 48, size: 4.8, up: .6, ahead: 0, lead: 4, need: 3.4, roll: 0 },
+    front: { yaw: 236, pitch: 15, fov: 52, size: 3.8, up: 1.2, ahead: .3, lead: 2, need: 4, roll: 0 }
+  };
+  const cameraFields = ['yaw', 'pitch', 'fov', 'up', 'lead', 'roll'];
+  const cameraLimits = { yaw: [-180, 270], pitch: [0, 85], fov: [18, 112], up: [-1, 5], lead: [-5, 10], roll: [-45, 45] };
+  const applyCamera = values => {
+    window.forgeCamera = { ...(window.forgeCamera || cameraPresets.side), ...values };
+    cameraFields.forEach(key => {
+      const input = $('camera' + key[0].toUpperCase() + key.slice(1));
+      const output = $('camera' + key[0].toUpperCase() + key.slice(1) + 'Value');
+      if (input) input.value = window.forgeCamera[key];
+      if (output) output.textContent = Number(window.forgeCamera[key]).toFixed(1).replace('.0', '') + (key === 'fov' || key === 'yaw' || key === 'pitch' || key === 'roll' ? '°' : '');
+    });
+  };
+  const showCamera = open => {
+    cameraOpen = open; $('forgeCameraPanel').hidden = !open;
+    $('forgeCameraToggle').textContent = open ? 'Hide camera lab' : 'Experiment with camera';
+    if (open && !window.forgeCamera) applyCamera(cameraPresets.side);
+  };
 
   // 🟢 HOW IT WORKS: Store a snapshot before each edit so Undo can restore the previous layout.
   const snapshot = () => JSON.stringify(map);
@@ -68,7 +92,14 @@
   }
 
   document.querySelectorAll('.forge-tool').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
-  $('forgeBack').onclick = () => { show('home'); };
+  $('forgeBack').onclick = () => { window.forgeCamera = null; show('home'); };
+  $('forgeCameraToggle').onclick = () => showCamera(!cameraOpen);
+  document.querySelectorAll('[data-camera-preset]').forEach(b => b.addEventListener('click', () => applyCamera(cameraPresets[b.dataset.cameraPreset])));
+  cameraFields.forEach(key => {
+    const input = $('camera' + key[0].toUpperCase() + key.slice(1));
+    input.addEventListener('input', () => applyCamera({ [key]: Number(input.value) }));
+  });
+  $('forgeCameraReset').onclick = () => applyCamera(cameraPresets.side);
   $('forgeUndo').onclick = () => { if (undo.length) { redo.push(snapshot()); restore(undo.pop()); } };
   $('forgeRedo').onclick = () => { if (redo.length) { undo.push(snapshot()); restore(redo.pop()); } };
   $('forgeClear').onclick = () => { remember(); map = blank(); draw(); };
@@ -78,6 +109,7 @@
   };
   $('forgePlay').onclick = () => {
     try {
+      window.forgeCamera = null;
       const testCourse = makeCourse();
       // Use the real course, runner and fixed-step game loop for the playtest.
       course = testCourse; bot = new Bot(course); show('home'); begin('solo');
