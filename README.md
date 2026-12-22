@@ -1,50 +1,169 @@
-# Same Speed
+# Same Speed — Community Edition
 
-**Play: https://lexzeon.github.io/same-speed/**
+> **Everything looks faster. The box never speeds up.**
 
-![The box running through a tunnel of black frames](cover.jpg)
+Same Speed is a browser-based precision runner built around one unusual rule: the player moves at a constant **10 blocks per second**, while the camera, environment, and visual effects make that motion feel faster and more intense.
 
-A black box runs along a track and you jump over spikes. One hit and you start over. Every gate adds one camera or animation trick that makes the box look faster: stretch, motion blur, a low camera, a widening field of view, banking, peripheral blur, a closing tunnel. The box itself does 10 blocks a second from the first gate to the last.
+This is **Same Speed: Community Edition**, maintained as **Wonka's community development fork** of [LexZeon's original Same Speed project](https://github.com/LexZeon/same-speed). It preserves the original game's core idea and upstream credits while providing a place for community-focused improvements, experiments, documentation, accessibility, and future gameplay.
+
+<p align="center">
+  <a href="https://lexzeon.github.io/same-speed/"><strong>▶ Play the original game</strong></a>
+</p>
+
+![Same Speed: Community Edition cover art](assets/same-speed-community-edition-cover.png)
 
 ![Nine moments from the level, each with a different camera](views.jpg)
 
-## Ways to play
+## The core idea
 
-| Mode | How it works |
+A black box runs along a track. Jump over spikes, avoid obstacles, and reach the finish. Each gate can introduce a new visual technique—stretch, motion blur, a low camera, a widening field of view, banking, peripheral blur, or a closing tunnel—but the simulation speed stays the same.
+
+The challenge is to read the track and time each jump while the presentation changes around you.
+
+## Game modes
+
+| Mode | Description |
 | --- | --- |
-| Start to finish | 68 seconds, one life. Practice lets you restart at the last gate, or start from any section |
-| Race on this screen | Black box against red box, split screen. A crash puts you back at the last gate |
-| Race online | Create a room and send the link. Two to four boxes |
+| **Start to finish** | A full run with one life. A crash restarts the run. |
+| **Practice** | Restart at the last section, or choose a section to practise. |
+| **Local race** | Race a second player on the same screen. |
+| **Online race** | Create a room and share its link. Supports two to four players. |
 
-Jump with Space, a click or a tap. Hold to keep jumping. In a race on one screen, black uses W and red uses the up arrow, or each player taps their half.
+## Controls
 
-Rule of thumb: jump when you cross a bar on the track. The bars are also the beat of the music.
+| Action | Control |
+| --- | --- |
+| Jump | Space, click, or tap |
+| Keep jumping | Hold the jump control |
+| Pause / resume (solo and local race) | P or Escape |
+| Leave an online room | Leave button or Escape |
+| Restart a solo run | R |
+| Local player 1 | W or tap the upper half |
+| Local player 2 | Up Arrow or tap the lower half |
 
-If the camera makes you feel sick, turn on Steady camera in the menu.
+The track's vertical bars are timing cues. A useful starting point is to jump as the box reaches a bar.
 
-## Credits
+**Camera comfort:** Enable **Steady camera** in the menu to reduce shake, tilt, blur, and stronger camera movement.
 
-- **[Wonka](https://github.com/Wonka15)**: the idea and the prompt
-- **[LexZeon](https://github.com/LexZeon)**: ran the AI and hosts the game
-- **Claude**, by Anthropic: built it
-- **[Daniel Davis](https://lnkd.in/p/gDd-nuut)**: the post about making things feel fast without changing their speed, which this level walks through. Not involved in this project
-- **Rika**, the Discord bot: kept asking which mode to build first
+## Run the game
 
-## Changing it
+There is no build step and no package installation.
 
-There is nothing to install or build. It is plain HTML, CSS and JavaScript.
+1. Download or clone this repository.
+2. Open `index.html` in a modern browser that supports **WebGL 2**.
+3. For the most reliable local testing, serve the folder with any simple static web server.
 
-1. Make a branch. If you are not a collaborator, fork the repository first.
-2. Edit `js/level.js`. The maps are drawn with keyboard characters, and the top of the file explains them. On GitHub, the pencil icon edits in the browser.
-3. To play your version, turn on Pages for your fork, or download it and open `index.html`.
-4. Open a pull request. GitHub runs `test.js`, which plays the level and fails if it cannot be finished.
+The game is made with plain HTML, CSS, and JavaScript. The scripts are loaded directly by `index.html`; there is no bundler or dependency-install step.
 
-Using an AI to help? [AGENTS.md](AGENTS.md) tells it how the project works. If your AI cannot open the repository, paste that file into the chat first.
+### Online multiplayer
 
-## Online races
+Online rooms use [PeerJS](https://peerjs.com) and its public PeerJS server to introduce players for a direct peer-to-peer connection. Other players in a room may be able to see your network address. **Only play with people you trust.** Some school, workplace, or restrictive networks may block peer-to-peer connections. PeerJS is not loaded until a player creates or joins a room.
 
-Players connect directly to each other. [PeerJS](https://peerjs.com) and its free public server introduce them. That means players in a room can see each other's network address, so play with people you know. Some school and office networks block direct connections. Nothing is loaded from PeerJS until someone creates or joins a room.
+## Storefront edition
 
-## License
+The free Community Edition is being prepared for an itch.io browser release. A separate five-level DLC pack is planned at a one-time price of **US$5**. The in-game DLC panel is a preview only; purchases and paid-level unlocking are not live yet.
 
-[MIT](LICENSE). The Archivo font is loaded from Google Fonts, under the SIL Open Font License. PeerJS is MIT.
+See [ITCH-IO-RELEASE.md](ITCH-IO-RELEASE.md) for the draft store description, browser requirements, packaging checklist, and release checks.
+
+### Forge
+
+The **Forge** button opens a beginner-friendly level-building sandbox. Place and erase floor gaps, blocks, spikes, and jump pads on a 24-column grid. Undo and redo edits, save the layout in the current browser, and playtest it with the same physics and rendering loop as the main game.
+
+Forge is an early editor: levels are currently saved locally in the browser, and sharing/exporting levels is not implemented yet.
+
+## Ports and platform editions
+
+The browser-based Community Edition remains the reference version. Platform ports are developed independently so each can use the controls, performance limits, and interface conventions of its target device.
+
+| Port | Planned direction | Development branch |
+| --- | --- | --- |
+| **Godot — PlayStation Vita Edition** | A dedicated Godot port for PS Vita, with Vita controls, a handheld-friendly interface, and performance-conscious rendering. | `port/godot-ps-vita` |
+| **Apple Watch Edition** | A compact watch-first adaptation designed around the smaller display, touch interaction, and short play sessions. | `port/apple-watch` |
+
+Both ports are **experimental projects**, not released builds. Their branches are separate from `main` and from each other; port-specific work should stay in its matching branch. Shared design notes can be proposed for the main project through a pull request.
+
+## Project map
+
+| Path | Purpose |
+| --- | --- |
+| `index.html` | Page structure, menus, and script loading order |
+| `style.css` | Layout, typography, responsive rules, and interface styling |
+| `js/level.js` | Level maps, camera presets, and visual-effect settings |
+| `js/sim.js` | Deterministic movement, jumping, collisions, and the level-solving bot |
+| `js/render.js` | WebGL 2 rendering primitives and drawing support |
+| `js/stage.js` | Camera behaviour, visual effects, and world composition |
+| `js/sound.js` | Generated music and sound effects |
+| `js/online.js` | PeerJS room and multiplayer communication |
+| `js/game.js` | Main game loop, input, menus, and game modes |
+| `test.js` | Automated simulation and level-fairness checks |
+| `GAME-VISION.md` | Creative direction and possible future content |
+| `AGENTS.md` | Project rules and guidance for AI coding assistants |
+
+### Important design rules
+
+- **Keep the speed constant.** The simulation speed is 10 blocks per second. Make the world feel faster with presentation—not by secretly accelerating the player.
+- **Keep simulation and rendering separate.** Collision and movement rules belong in `js/sim.js`; camera and drawing behaviour belong in the presentation code.
+- **Preserve deterministic fixed-step simulation.** The game advances its rules at 120 steps per second. Changes to simulation timing can affect fairness and online play.
+- **Keep obstacles readable.** Camera effects must not hide the player or the next hazard.
+- **Keep Steady camera working.** Test comfort settings whenever changing camera effects.
+- **Keep the project lightweight.** Avoid adding a build system or packages unless there is a clear reason.
+
+### Test changes
+
+Install [Node.js](https://nodejs.org/) if it is not already available, then run:
+
+```sh
+node test.js
+```
+
+The test runs the level-solving bot, checks that the level can be completed consistently, verifies that doing nothing or holding jump forever fails, and estimates how forgiving each section is. A successful run ends with:
+
+```text
+ok
+```
+
+GitHub Actions also runs this test on pushes and pull requests.
+
+### Editing a level
+
+Start with `js/level.js`. The comments at the top explain the map symbols, beat spacing, camera presets, and testing expectations. After changing a level, run `node test.js` and play the changed sections in a browser.
+
+### Beginner-friendly comments
+
+Source comments use a small visual convention:
+
+- 🟢 **HOW IT WORKS** — explains the purpose or behaviour of a section.
+- 🟣 **BEGINNER TIP** — explains a useful concept, safe edit, or common pitfall.
+- 🔴 **DEBUG** — explains an invariant, diagnostic clue, or what to inspect when something goes wrong.
+
+Comments should explain *why* code exists, important assumptions, and how to debug it—not repeat what the next line already says. See [COMMENT-GUIDE.md](COMMENT-GUIDE.md).
+
+## Contributing
+
+Bug reports, thoughtful improvements, and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) before changing gameplay code.
+
+For changes to movement, collisions, camera effects, or multiplayer, describe the expected behaviour and how you tested it. Keep pull requests focused so regressions are easier to find.
+
+## Credits and origins
+
+This fork builds on the work in [LexZeon's original repository](https://github.com/LexZeon/same-speed).
+
+- **Wonka** — original game concept and creative direction.
+- **LexZeon** — ran the AI and hosts the game.
+- **Claude by Anthropic** — AI-assisted implementation of the original project.
+- **Daniel Davis** — inspiration for the idea of making motion feel faster without changing its actual speed; not a project contributor.
+- **Rika** — helped shape early mode-planning discussions.
+
+Please retain upstream attribution when redistributing or adapting this project.
+
+## Licensing and third-party notices
+
+The repository's existing [MIT License](LICENSE) is retained from the upstream project. The copyright and permission notice is preserved; this fork does not claim sole authorship of the original work.
+
+Third-party components have their own terms. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the current dependency and font references.
+
+The MIT license for the project code does not replace the separate license terms for third-party fonts or components. Check the relevant upstream notices before redistributing bundled or modified third-party assets.
+
+## Project direction
+
+The game's creative principles and possible future ideas are recorded in [GAME-VISION.md](GAME-VISION.md). That document includes proposals, not commitments: ideas about future levels, paid expansions, pricing, or revenue sharing should not be treated as agreed business terms unless the people involved confirm them separately.

@@ -1,5 +1,5 @@
-// Draws boxes, spikes and tapered pen strokes with WebGL2. You rarely need to touch this file.
-// Call add() for every shape in the scene, then draw() once per camera, then clear().
+// 🟢 HOW IT WORKS: This file turns scene shapes into pixels with WebGL 2. Most gameplay changes belong elsewhere.
+// 🟣 BEGINNER TIP: The scene is assembled by add(), rendered by draw(), and emptied by clear(). Keep that order.
 
 const BOX = 0, SPIKE = 1, STROKE = 2;
 

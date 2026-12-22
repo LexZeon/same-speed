@@ -77,3 +77,14 @@ The game needs no regular upkeep. It stays online as long as the repository and 
 - The pull request says what changed and why.
 
 If you are answering in a chat, do not rewrite whole files. Give the exact lines to find and the exact lines to put in their place.
+
+
+## Comment style
+
+Use the visual comment convention in [COMMENT-GUIDE.md](COMMENT-GUIDE.md):
+
+- 🟢 `HOW IT WORKS` for purpose, behaviour, and non-obvious algorithms.
+- 🟣 `BEGINNER TIP` for safe edit locations, useful concepts, and common pitfalls.
+- 🔴 `DEBUG` for invariants, timing assumptions, and diagnostic clues.
+
+Add comments where they explain why or help someone debug. Do not label every line or restate obvious code. Preserve upstream attribution and the existing MIT license when editing or redistributing the project.

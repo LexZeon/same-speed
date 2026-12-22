@@ -1,4 +1,5 @@
-// The level. This is the file to edit.
+// 🟢 HOW IT WORKS: This file defines the playable course and camera presets.
+// 🟣 BEGINNER TIP: Start here when changing obstacle layouts; avoid editing physics code for level-design changes.
 //
 // How to read a map: every cell between | bars is one beat of the music, 4 blocks long.
 // The player should jump when they cross a bar. The last row is the floor.
@@ -10,7 +11,7 @@
 // Each section starts with a gate. `look` switches effects on or off, and they stay that way in later sections.
 // `view` picks a camera from VIEWS. `dark` 1 is white on black, 0 is black on white.
 // Leave the first two or three beats empty when the view changes, so people can find their feet.
-// After editing run `node test.js`: it proves the level can be finished and shows how tight each section is.
+// 🔴 DEBUG: After editing, run `node test.js`. It checks that the course is finishable and reports how much timing room each section allows.
 
 // yaw 0 is the side, 90 is behind the box, 180 is the other side, 270 is in front.
 // pitch is degrees looking down. size is half the picture height, in blocks, at the box.

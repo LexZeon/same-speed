@@ -1,5 +1,5 @@
-// The camera, the box and everything around it. The rules never look at this file:
-// whatever happens here, the box still moves at the same speed.
+// 🟢 HOW IT WORKS: This file controls the camera, visual effects, and how the world is presented. The simulation never reads it.
+// 🔴 DEBUG: A visual change must never alter collision results or the constant movement speed.
 
 const TAU = Math.PI * 2, RAD = Math.PI / 180;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -29,15 +29,29 @@ class Eye {
 
   update(dt, me, course, aspect, calm, lift = 0) {
     const section = sectionAt(course, me.px), L = this.look;
+    // 🟢 HOW IT WORKS: A Forge camera zone temporarily replaces the section camera while the runner is inside it.
+    // The zone only changes the Eye (the picture); Cube physics never reads camera data.
+    const zone = (course.cameraZones || []).find(z => me.px >= z.start && me.px < z.end);
+    const cameraKey = zone ? zone.id : 'section:' + course.sections.indexOf(section);
     if (!this.section) this.cut(section);
-    if (section !== this.section) { this.from = { ...this.view }; this.section = section; this.t = 0; this.kick = 1; }
-    this.t = Math.min(1, this.t + dt / .7);
-    const to = VIEWS[section.view], e = smooth(this.t);
-    for (const k in to) this.view[k] = this.t < 1 ? mix(this.from[k], to[k], e) : to[k];
+    if (cameraKey !== this.cameraKey) {
+      this.from = { ...this.view };
+      this.cameraKey = cameraKey;
+      this.t = 0;
+      this.kick = 1;
+    }
+    this.section = section;
+    const duration = zone ? clamp(zone.duration || .7, .05, 3) : .7;
+    this.t = Math.min(1, this.t + dt / duration);
+    const to = zone ? zone.camera : VIEWS[section.view], e = smooth(this.t);
+    for (const k in to) this.view[k] = this.t < 1 ? mix(this.from[k] ?? to[k], to[k], e) : to[k];
     for (const k of LOOKS) L[k] += ((section.look[k] || 0) - L[k]) * near01(5, dt);
     this.progress = clamp((me.px - section.start) / (section.end - section.start));
 
-    const v = this.view, yaw = v.yaw * RAD, pitch = v.pitch * RAD, c = Math.cos(yaw), s = Math.sin(yaw);
+    const v = this.view;
+    // 🟢 HOW IT WORKS: Forge can temporarily override camera values while the game keeps its normal level camera settings.
+    if (window.forgeCamera && !zone) Object.assign(v, window.forgeCamera);
+    const yaw = v.yaw * RAD, pitch = v.pitch * RAD, c = Math.cos(yaw), s = Math.sin(yaw);
     this.cos = c; this.sin = s; this.dark = section.dark; this.calm = calm;
     this.kick *= Math.exp(-dt * 3.2); this.shake *= Math.exp(-dt * 7);
     const fov = Math.min(112, v.fov + L.fov * (calm ? .35 : 1) * (16 * smooth(this.progress * 1.2) + 20 * this.kick)) * RAD;
@@ -218,12 +232,12 @@ function drawStage(R, course, eye, me, runners, rect, road, time) {
     }
   }
 
-  for (const r of runners) drawRunner(R, course, eye, r, darkAt);
+  for (const r of runners) drawRunner(R, course, eye, r, darkAt, time);
 
   R.draw(eye, rect, { paper, focus: px, bend: [eye.curve, .0022], fog: sin < -.1 ? [35, 70] : [48, 90], blur: eye.calm ? 0 : L.blur * (.05 + .05 * eye.kick) });
 }
 
-function drawRunner(R, course, eye, r, darkAt) {
+function drawRunner(R, course, eye, r, darkAt, time) {
   const { px, py, lane, rgb, turn, st } = r, dark = darkAt(px), ink = dark ? 1 : 0, paper = 1 - ink, L = eye.look, c = r.cube;
   for (const p of r.sparks) {
     if (Math.hypot(p.x - eye.eye[0], p.y - eye.eye[1], p.z - eye.eye[2]) < 2.6) continue;

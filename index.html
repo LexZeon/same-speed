@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Same Speed</title>
+<title>Same Speed: Community Edition</title>
 <meta name="description" content="A black box runs at one speed. Every gate adds a camera trick that makes it look faster. Jump, crash, start over.">
 <meta property="og:title" content="Same Speed">
 <meta property="og:description" content="Everything looks faster. The box never speeds up.">
@@ -27,6 +27,8 @@
 
 <main id="stage">
   <canvas id="view" aria-label="The game"></canvas>
+  <div id="forgePreviewTag" hidden>LIVE FORGE PREVIEW</div>
+  <div id="fpsCounter" hidden aria-live="off">FPS: --</div>
   <div class="pane"><p class="trick"></p><p class="note"></p></div>
   <div class="pane"><p class="trick"></p><p class="note"></p></div>
   <p id="big" role="status"></p>
@@ -36,21 +38,72 @@
 <aside id="menu">
   <div class="cell" id="title">
     <h1><span>Same</span><span>Speed</span></h1>
+    <p class="edition-label">COMMUNITY EDITION</p>
     <p>Everything looks faster. The box never speeds up.</p>
   </div>
 
   <div id="home">
-    <button class="cell pick" id="solo"><b>Start to finish</b><span>One hit and you start over.</span></button>
-    <button class="cell pick" id="local"><b>Race on this screen</b><span>Black box against red box.</span></button>
-    <button class="cell pick" id="online"><b>Race online</b><span>Send a link. Up to four boxes.</span></button>
-    <div class="cell opts">
-      <p><kbd>Space</kbd>, click or tap to jump. Hold to keep jumping.</p>
-      <label><input type="checkbox" id="practice"> Practice: a crash only costs you this section</label>
-      <label id="fromRow" hidden>Start from <select id="from"></select></label>
-      <label><input type="checkbox" id="calm"> Steady camera, no shake, tilt or blur</label>
-      <label><input type="checkbox" id="sound"> Sound</label>
+    <div class="solo-row">
+      <button class="cell pick" id="solo"><b>Start to finish</b><span>One hit and you start over.</span></button>
+      <button class="checkpoint-toggle" id="checkpointToggle" type="button" aria-pressed="true" aria-label="Checkpoint on">Checkpoint ON</button>
     </div>
+    <button class="cell pick" id="local"><b>Race on this screen</b><span>One phone. Two sides. Same race.</span></button>
+    <button class="cell pick" id="online"><b>Race online</b><span>Send a link. Up to four boxes.</span></button>
+    <button class="cell pick" id="openForge"><b>Forge</b><span>Build, experiment and playtest your own levels.</span></button>
+    <button class="cell pick" id="openDlc"><b>DLC</b><span>Five exclusive bonus levels — one planned pack.</span></button>
+    <button class="cell pick settings-open" id="openSettings"><b>Settings</b><span>Gameplay, camera, performance and controls.</span></button>
   </div>
+
+  <section id="settings" class="settings-panel" hidden aria-label="Game settings">
+    <div class="settings-head"><div><p class="settings-kicker">SAME SPEED · OPTIONS</p><h2>Settings</h2><p>Make the game comfortable for your setup.</p></div><button class="plain" id="settingsBack">Back</button></div>
+    <section class="settings-group">
+      <h3>Gameplay</h3>
+      <p class="settings-help"><kbd>Space</kbd>, click or tap to jump. Hold to keep jumping.</p>
+      <label class="settings-switch"><span><b>Practice mode</b><small>A crash only costs you this section.</small></span><input type="checkbox" id="practice"></label>
+      <label id="fromRow" class="settings-subrow" hidden>Start from <select id="from"></select></label>
+    </section>
+    <section class="settings-group">
+      <h3>Camera</h3>
+      <label class="settings-switch"><span><b>Steady camera</b><small>No shake, tilt or blur.</small></span><input type="checkbox" id="calm"></label>
+    </section>
+    <section class="settings-group">
+      <h3>Performance</h3>
+      <label class="settings-switch"><span><b>FPS counter</b><small>Show the live frame rate in the corner.</small></span><input type="checkbox" id="fps"></label>
+    </section>
+    <section class="settings-group">
+      <h3>Controls</h3>
+      <label class="settings-switch"><span><b>Keyboard</b><small>Space, W, ↑ or Enter to jump.</small></span><input type="checkbox" id="keyboard"></label>
+      <label class="settings-switch"><span><b>Mouse / touch</b><small>Click, tap or hold the game view.</small></span><input type="checkbox" id="touch"></label>
+      <label class="settings-switch"><span><b>Game controller</b><small>Press A / Cross to jump. Connect before enabling.</small></span><input type="checkbox" id="controller"></label>
+    </section>
+    <section class="settings-group">
+      <h3>Audio</h3>
+      <label class="settings-switch"><span><b>Sound</b><small>Music and sound effects.</small></span><input type="checkbox" id="sound"></label>
+    </section>
+  </section>
+
+  <section id="dlc" hidden class="dlc-panel">
+    <div class="dlc-head">
+      <div>
+        <p class="dlc-kicker">SAME SPEED · COMMUNITY EDITION</p>
+        <h2>Five-Level Pack</h2>
+        <p>Five extra challenges, built for the same constant-speed game.</p>
+      </div>
+      <button class="plain" id="dlcBack">Back</button>
+    </div>
+    <div class="dlc-price">
+      <div><span class="dlc-price-label">PLANNED ONE-TIME PRICE</span><strong>$5</strong></div>
+      <span class="dlc-status">COMING SOON</span>
+    </div>
+    <div class="dlc-levels" aria-label="Five planned bonus levels">
+      <div class="dlc-level"><span>01</span><b>Bonus Level One</b></div>
+      <div class="dlc-level"><span>02</span><b>Bonus Level Two</b></div>
+      <div class="dlc-level"><span>03</span><b>Bonus Level Three</b></div>
+      <div class="dlc-level"><span>04</span><b>Bonus Level Four</b></div>
+      <div class="dlc-level"><span>05</span><b>Bonus Level Five</b></div>
+    </div>
+    <p class="dlc-note">The pack is in development and is not available to purchase yet. When released, it will unlock inside Community Edition.</p>
+  </section>
 
   <div id="lobby" hidden>
     <div class="cell" id="noRoom">
@@ -71,6 +124,54 @@
     </div>
     <div class="cell"><p id="netNote" role="status"></p><button class="plain" id="back">Back</button></div>
   </div>
+  <section id="forge" hidden class="forge-panel">
+    <div class="forge-head">
+      <div><p class="forge-kicker">SAME SPEED WORKSHOP</p><h2>Forge</h2><p>Build a course and watch the game view update as you edit.</p></div>
+      <div class="forge-head-actions"><button class="solid" id="forgeCameraToggle" aria-expanded="false">Open Camera Lab</button><button class="plain" id="forgeBack">Back</button></div>
+    </div>
+    <div class="forge-project-fields"><label>Level name <input id="forgeLevelName" maxlength="60" value="Untitled course"></label><label>Author <input id="forgeAuthor" maxlength="60" placeholder="Optional"></label></div>
+    <div class="forge-tools" aria-label="Building tools">
+      <button class="solid forge-tool active" data-tool="floor">Floor</button>
+      <button class="plain forge-tool" data-tool="block">Block</button>
+      <button class="plain forge-tool" data-tool="spike">Spike</button>
+      <button class="plain forge-tool" data-tool="pad">Jump pad</button>
+      <button class="plain forge-tool" data-tool="erase">Erase</button>
+      <button class="plain forge-tool" data-tool="zone">Camera zone</button>
+    </div>
+    <p class="forge-help" id="forgeHelp">Floor: tap a floor tile to make a gap or restore it.</p>
+    <div class="forge-board-wrap"><div id="forgeBoard" class="forge-board" role="group" aria-label="24-column level editor"></div></div>
+    <div class="forge-actions">
+      <button class="plain" id="forgeUndo">Undo</button><button class="plain" id="forgeRedo">Redo</button>
+      <button class="plain" id="forgeClear">Clear</button><button class="solid" id="forgeSave">Save level</button>
+      <button class="solid" id="forgePlay">▶ Playtest</button>
+      <button class="plain" id="forgeExport">Export .same</button>
+      <label class="plain forge-import-label" for="forgeImport">Import .same</label><input id="forgeImport" type="file" accept=".same,application/json" hidden>
+      
+    </div>
+    <section id="forgeZonePanel" class="forge-zone-panel" hidden aria-label="Selected camera zone">
+      <div><strong>Selected camera zone</strong><span id="zoneRange">Columns 1–3</span></div>
+      <label>Transition <select id="zoneTransition"><option value="smooth">Smooth blend</option><option value="cut">Instant cut</option></select></label>
+      <label>Blend time <input id="zoneDuration" type="range" min=".1" max="2" step=".1" value=".7"></label>
+      <button class="plain" id="zoneDone">Overall camera</button><button class="plain" id="zoneDelete">Delete zone</button>
+    </section>
+    <section id="forgeCameraPanel" class="forge-camera" hidden aria-label="Camera experiment controls">
+      <div class="forge-camera-head"><div><h3>Camera lab</h3><p>The game view updates live as you edit. Camera changes are temporary and do not affect level physics.</p></div><button class="plain" id="forgeCameraReset">Reset view</button></div>
+      <div class="forge-camera-presets" aria-label="Camera presets">
+        <button class="plain" data-camera-preset="side">Side</button><button class="plain" data-camera-preset="chase">Chase</button><button class="plain" data-camera-preset="low">Low</button><button class="plain" data-camera-preset="high">High</button><button class="plain" data-camera-preset="front">Front</button>
+      </div>
+      <div class="forge-camera-sliders">
+        <label>Yaw <input id="cameraYaw" type="range" min="-180" max="270" step="1" value="0"><output id="cameraYawValue">0°</output></label>
+        <label>Pitch <input id="cameraPitch" type="range" min="0" max="85" step="1" value="2"><output id="cameraPitchValue">2°</output></label>
+        <label>Field of view <input id="cameraFov" type="range" min="18" max="112" step="1" value="18"><output id="cameraFovValue">18°</output></label>
+        <label>Camera height <input id="cameraUp" type="range" min="-1" max="5" step=".1" value="1.7"><output id="cameraUpValue">1.7</output></label>
+        <label>Look ahead <input id="cameraLead" type="range" min="-5" max="10" step=".1" value="0"><output id="cameraLeadValue">0</output></label>
+        <label>Roll <input id="cameraRoll" type="range" min="-45" max="45" step="1" value="0"><output id="cameraRollValue">0°</output></label>
+      </div>
+      <p class="forge-tip">Tip: yaw 0° is side-on, 90° is behind the box, and 180° is the opposite side. Try small changes first.</p>
+    </section>
+    <p class="forge-status" id="forgeStatus" role="status">Your changes are saved in this browser when you press Save level.</p>
+    <p class="forge-tip">Beginner tip: the bottom row is the running surface. Add blocks and hazards above it. Playtest often!</p>
+  </section>
 </aside>
 
 <script src="js/level.js"></script>
@@ -80,5 +181,6 @@
 <script src="js/sound.js"></script>
 <script src="js/online.js"></script>
 <script src="js/game.js"></script>
+<script src="js/forge.js"></script>
 </body>
 </html>

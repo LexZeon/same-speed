@@ -15,6 +15,8 @@ button { cursor: pointer; background: none; border: 0; border-radius: 0; }
 #pause { font-weight: 700; padding: 8px 0; min-width: 4em; text-align: right; }
 #bar { flex: 1; height: 14px; position: relative; border-bottom: 2px solid var(--ink); }
 #bar i { position: absolute; bottom: 0; width: 1px; height: 5px; background: var(--ink); }
+/* 🟢 HOW IT WORKS: The red midpoint tick shows where the solo checkpoint activates. */
+#bar i.checkpoint { width: 3px; height: 14px; bottom: -2px; margin-left: -1px; background: #e32636; z-index: 1; }
 #bar b { position: absolute; bottom: 0; left: 0; width: 12px; height: 12px; margin-left: -6px; background: var(--ink); }
 #bar b + b { width: 8px; height: 8px; margin-left: -4px; }
 
@@ -26,6 +28,8 @@ button { cursor: pointer; background: none; border: 0; border-radius: 0; }
 .pane + .pane, .split .pane { height: 50%; bottom: auto; }
 .pane + .pane { display: none; top: 50%; }
 .split .pane + .pane { display: flex; }
+/* 🟢 HOW IT WORKS: Player 2's labels and section info face the opposite side too. */
+.split .pane.opposite { transform: rotate(180deg); }
 .split .pane + .pane::before { content: ""; position: absolute; left: 0; right: 0; top: -4px; height: 8px; background: #fff; border-block: 3px solid #000; box-shadow: 0 0 0 1px #fff; }
 .trick { font-weight: 800; font-size: clamp(22px, 3.4vw, 46px); line-height: 1.05; letter-spacing: -.01em; transform-origin: 0 50%; align-self: flex-start; background: #fff; padding: 2px 8px 4px; margin-left: -8px; }
 .trick.new { animation: arrive .45s cubic-bezier(.2, .9, .2, 1); }
@@ -52,6 +56,12 @@ button { cursor: pointer; background: none; border: 0; border-radius: 0; }
 h1 { font-weight: 900; font-size: clamp(56px, 6.1vw, 82px); line-height: .84; letter-spacing: -.02em; font-stretch: var(--wide, 100%); margin-bottom: 18px; }
 h1 span { display: block; }
 .pick b { display: block; font-size: 25px; font-weight: 800; line-height: 1.15; }
+/* 🟢 HOW IT WORKS: Keep the checkpoint switch small and beside Start to finish, not mixed into global settings. */
+.solo-row { display: flex; align-items: stretch; border-bottom: var(--line); }
+.solo-row #solo { flex: 1; min-width: 0; border-bottom: 0; }
+.checkpoint-toggle { align-self: center; flex: none; margin: 0 14px 0 4px; padding: 5px 7px; border: 2px solid var(--ink); font-size: 10px; line-height: 1.1; font-weight: 900; letter-spacing: .02em; white-space: nowrap; }
+.checkpoint-toggle[aria-pressed="false"] { background: #eee; color: #555; }
+.checkpoint-toggle:hover, .checkpoint-toggle:focus-visible { background: var(--ink); color: var(--paper); }
 .pick:hover, .pick:focus-visible { background: var(--ink); color: var(--paper); outline: 0; }
 .pick:active b { font-stretch: 118%; }
 .opts, #inRoom, #noRoom { border-bottom: 0; }
@@ -84,3 +94,143 @@ kbd { font: inherit; font-weight: 700; border: 2px solid var(--ink); padding: 0 
   #top { height: 34px; } .pane { padding: 10px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .trick.new { animation: none; } }
+
+
+/* 🟢 HOW IT WORKS: Forge is a separate editor panel; it does not replace the normal home screen or game canvas. */
+.forge-panel { width: 100%; padding: 18px 24px 24px; overflow: auto; background: var(--paper); }
+.forge-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+.forge-head h2 { font-size: 42px; font-weight: 900; line-height: 1; }
+.forge-head p { max-width: 34em; }
+.forge-kicker { font-size: 11px; font-weight: 800; letter-spacing: .12em; margin-bottom: 5px; }
+.forge-tools, .forge-actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+.forge-tool { padding: 8px 11px; border-width: 2px; }
+.forge-tool.active { background: var(--ink); color: var(--paper); }
+.forge-help, .forge-status, .forge-tip { font-size: 13px; margin: 8px 0; }
+.forge-board-wrap { overflow-x: auto; padding: 10px 0; }
+.forge-board { display: grid; grid-template-columns: repeat(24, minmax(23px, 1fr)); gap: 2px; min-width: 610px; padding: 8px; border: 2px solid var(--ink); background: #e8e8e8; }
+.forge-tile { min-width: 0; aspect-ratio: 1; border: 1px solid #aaa; background: #fff; padding: 0; display: grid; place-items: center; font-size: 13px; font-weight: 900; touch-action: manipulation; }
+.forge-tile.floor { background: #111; border-color: #111; }
+.forge-tile.block { background: #777; border: 2px solid #111; }
+.forge-tile.spike { background: #fff; color: #111; }
+.forge-tile.pad { background: #d9d9d9; color: #111; border: 2px dashed #111; }
+.forge-tile:focus-visible { outline: 3px solid #2674ff; outline-offset: 1px; }
+.forge-actions .solid, .forge-actions .plain { padding: 8px 11px; border-width: 2px; }
+.forge-tip { border-top: 1px solid #999; padding-top: 10px; }
+@media (max-width: 820px) {
+  .forge-panel { padding: 14px 16px; }
+  .forge-head h2 { font-size: 36px; }
+}
+
+
+/* 🟢 HOW IT WORKS: The camera lab changes only the view; it never changes runner physics or collisions. */
+.forge-camera { border: 2px solid var(--ink); padding: 14px; margin: 12px 0; }
+.forge-camera-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.forge-camera-head h3 { font-size: 23px; font-weight: 900; }
+.forge-camera-head p { font-size: 13px; max-width: 38em; }
+.forge-camera-presets { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+.forge-camera-presets button { padding: 7px 10px; border-width: 2px; }
+.forge-camera-sliders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; }
+.forge-camera-sliders label { display: grid; grid-template-columns: 105px minmax(50px, 1fr) 42px; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+.forge-camera-sliders input { width: 100%; min-width: 0; accent-color: var(--ink); }
+.forge-camera-sliders output { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .forge-camera-head { flex-direction: column; } .forge-camera-sliders { grid-template-columns: 1fr; } }
+
+
+/* 🟢 HOW IT WORKS: This tag identifies the game canvas as the live Forge preview. */
+#forgePreviewTag { position: absolute; z-index: 3; top: 12px; left: 12px; padding: 6px 10px; background: #fff; color: #000; border: 2px solid #000; font-size: 11px; font-weight: 900; letter-spacing: .08em; pointer-events: none; }
+
+
+/* 🟢 HOW IT WORKS: Keep the live game view large and visible while Forge is open on phones. */
+.forge-head-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+#forgeCameraToggle { white-space: nowrap; }
+@media (max-width: 820px) and (orientation: portrait) {
+  body.home { grid-template: "stage" 42dvh "menu" minmax(0, 1fr) / minmax(0, 1fr); }
+  .forge-panel { padding: 14px 16px 24px; flex: 1 0 auto; }
+  .forge-head { flex-direction: column; align-items: stretch; gap: 12px; }
+  .forge-head-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; justify-content: stretch; }
+  #forgeCameraToggle { white-space: normal; min-height: 46px; }
+  #forgeBack { min-height: 46px; }
+}
+
+
+/* 🟢 HOW IT WORKS: Soft grayscale bands give each main-menu choice its own visual lane. */
+#title { background: #f5f5f5; }
+#home > .solo-row { background: #e7e7e7; }
+#home > #local { background: #f2f2f2; }
+#home > #online { background: #e5e5e5; }
+#home > #openForge { background: #d8d8d8; }
+#home > .opts { background: #f7f7f7; }
+/* 🟣 BEGINNER TIP: The hover state stays black-and-white so every menu item remains readable. */
+#home > .solo-row:hover, #home > .solo-row:focus-within { background: #e7e7e7; }
+#home > .solo-row #solo:hover, #home > .solo-row #solo:focus-visible,
+#home > #local:hover, #home > #local:focus-visible,
+#home > #online:hover, #home > #online:focus-visible,
+#home > #openForge:hover, #home > #openForge:focus-visible { background: var(--ink); color: var(--paper); }
+
+
+/* 🟢 HOW IT WORKS: A quiet edition label distinguishes this community fork without replacing the original game title. */
+.edition-label { font-size: 10px; font-weight: 900; letter-spacing: .16em; color: #666; margin-top: -10px; }
+@media (max-width: 820px) and (orientation: portrait) { .edition-label { margin-top: -2px; font-size: 9px; } }
+
+
+/* 🟢 HOW IT WORKS: The DLC panel previews the planned pack without pretending checkout is live. */
+#home > #openDlc { background: #ededed; }
+#home > #openDlc:hover, #home > #openDlc:focus-visible { background: var(--ink); color: var(--paper); }
+.dlc-panel { width: 100%; padding: 22px 24px 26px; overflow: auto; background: var(--paper); }
+.dlc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.dlc-head h2 { font-size: clamp(32px, 4vw, 46px); font-weight: 900; line-height: 1; margin: 5px 0 9px; }
+.dlc-head p { max-width: 32em; }
+.dlc-kicker, .dlc-price-label { font-size: 10px; font-weight: 900; letter-spacing: .13em; }
+.dlc-price { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; margin: 20px 0 14px; border-block: 3px solid var(--ink); }
+.dlc-price strong { display: block; font-size: 42px; line-height: 1; font-weight: 900; }
+.dlc-status { border: 2px solid var(--ink); padding: 6px 9px; font-size: 10px; font-weight: 900; letter-spacing: .08em; }
+.dlc-levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dlc-level { min-height: 76px; padding: 11px; border: 2px solid var(--ink); background: #ededed; display: flex; flex-direction: column; justify-content: space-between; }
+.dlc-level span { font-size: 11px; font-weight: 900; letter-spacing: .1em; color: #666; }
+.dlc-level b { font-size: 15px; }
+.dlc-level:last-child { grid-column: 1 / -1; }
+.dlc-note { margin-top: 16px; font-size: 12px; color: #555; }
+@media (max-width: 820px) and (orientation: portrait) {
+  .dlc-panel { padding: 16px 18px 24px; }
+  .dlc-head { align-items: center; }
+  .dlc-level { min-height: 68px; }
+}
+
+
+/* 🟢 HOW IT WORKS: Camera zones appear as striped column bands across all three editor rows. */
+.forge-tile.camera-zone { background-image: repeating-linear-gradient(135deg, #d8d8d8 0 4px, #999 4px 6px); border: 2px solid #111; }
+.forge-zone-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border: 2px solid #111; padding: 12px; margin: 12px 0; }
+.forge-zone-panel > div { display: grid; min-width: 125px; }
+.forge-zone-panel span, .forge-zone-panel label { font-size: 12px; font-weight: 700; }
+.forge-zone-panel label { display: flex; align-items: center; gap: 8px; }
+.forge-zone-panel input { width: 100px; accent-color: #111; }
+.forge-import-label { display: inline-flex; align-items: center; cursor: pointer; }
+@media (max-width: 560px) { .forge-zone-panel { align-items: stretch; flex-direction: column; } .forge-zone-panel label { justify-content: space-between; } }
+
+.forge-project-fields { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+.forge-project-fields label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; }
+.forge-project-fields input { width: min(220px, 42vw); min-width: 0; border: 2px solid var(--ink); border-radius: 0; padding: 7px 8px; background: #fff; }
+@media (max-width: 560px) { .forge-project-fields { flex-direction: column; } .forge-project-fields label { justify-content: space-between; } .forge-project-fields input { width: 62%; } }
+
+
+/* 🟢 HOW IT WORKS: Settings live in their own compact panel so the main menu stays focused on play. */
+.settings-panel { width: 100%; padding: 20px 24px 26px; overflow: auto; background: var(--paper); }
+.settings-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+.settings-head h2 { font-size: 42px; font-weight: 900; line-height: 1; margin: 5px 0 7px; }
+.settings-head p { font-size: 13px; }
+.settings-kicker { font-size: 10px !important; font-weight: 900; letter-spacing: .13em; }
+.settings-group { border-top: 3px solid var(--ink); padding: 12px 0 8px; }
+.settings-group h3 { font-size: 16px; font-weight: 900; margin-bottom: 7px; }
+.settings-help { font-size: 12px; margin: 0 0 8px; }
+.settings-switch { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; border-top: 1px solid #bbb; cursor: pointer; }
+.settings-switch span { display: grid; gap: 1px; }
+.settings-switch b { font-size: 14px; }
+.settings-switch small { font-size: 11px; color: #555; }
+.settings-switch input { width: 22px; height: 22px; flex: none; accent-color: var(--ink); }
+.settings-subrow { display: flex; align-items: center; gap: 12px; font-size: 13px; padding: 8px 0; }
+#fpsCounter { position: absolute; z-index: 4; top: 10px; right: 12px; padding: 4px 7px; border: 2px solid #000; background: #fff; color: #000; font: 800 11px/1.2 monospace; pointer-events: none; }
+@media (max-width: 820px) and (orientation: portrait) {
+  .settings-panel { padding: 15px 18px 24px; }
+  .settings-head h2 { font-size: 36px; }
+  .settings-switch { min-height: 46px; }
+}

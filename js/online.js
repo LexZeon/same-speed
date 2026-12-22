@@ -1,6 +1,6 @@
-// Online races. Browsers talk to each other directly. PeerJS and its free public server only introduce them,
-// and nothing is loaded from it until someone opens the online menu and creates or joins a room.
-// The player who made the room is the host: they hand out colours, start the race and pass messages on.
+// 🟢 HOW IT WORKS: Players exchange race data directly. PeerJS helps browsers find each other.
+// 🟣 BEGINNER TIP: PeerJS is loaded only when someone creates or joins a room; keep solo play independent of networking.
+// 🔴 DEBUG: The host assigns player slots and relays messages. When a room fails, inspect connection events and slot membership first.
 
 const PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
 const PEER_HASH = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';

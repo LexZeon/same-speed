@@ -1,14 +1,20 @@
-// The loop, the controls, the menus and the three ways to play.
+// 🟢 HOW IT WORKS: This file connects input, simulation, rendering, menus, and the three game modes.
 
 const $ = id => document.getElementById(id);
-const course = compileLevel(LEVEL), bot = new Bot(course), R = createRenderer($('view'));
+let course = compileLevel(LEVEL), bot = new Bot(course);
+const R = createRenderer($('view'));
 const panes = [...document.querySelectorAll('.pane')];
+// 🟣 BEGINNER TIP: Saved options are optional. The try/catch keeps the game usable when browser storage is blocked.
 const saved = (() => { try { return JSON.parse(localStorage.getItem('same-speed')) || {}; } catch { return {}; } })();
 const store = () => { try { localStorage.setItem('same-speed', JSON.stringify(saved)); } catch { /* private window */ } };
 
 let mode = 'demo';      // demo, solo, local, online
-let state = 'run';      // run, count, paused, over
+let state = 'run';
+let checkpointReached = false;
+const checkpointAt = () => course.finish / 2;      // run, count, paused, over
 let runners = [], mine = [], clock = 0, count = 0, tries = 1, spare = 0, time = 0, last = 0, detail = 1, slow = 0, pace = .016, paceBefore = 0, capped = false, room = null, results = [];
+let fpsFrames = 0, fpsElapsed = 0;
+const gamepadActive = [false, false];
 const keys = [{ hold: 0, press: false }, { hold: 0, press: false }];
 const clockTime = ticks => (ticks * DT).toFixed(2) + ' s';
 
@@ -16,6 +22,7 @@ const clockTime = ticks => (ticks * DT).toFixed(2) + ' s';
 
 function begin(newMode, slots = [0]) {
   mode = newMode; state = mode === 'local' || mode === 'online' ? 'count' : 'run';
+  checkpointReached = false; // A fresh run must earn its checkpoint again.
   count = 216; clock = 0; tries = 1; spare = 0; results = [];
   for (const k of keys) { k.hold = 0; k.press = false; }
   const wide = roadWidth(slots.length);
@@ -26,7 +33,7 @@ function begin(newMode, slots = [0]) {
   if (mode === 'solo') for (const r of mine) r.place(startX());
   $('card').hidden = true; $('big').textContent = '';
   document.body.classList.toggle('home', mode === 'demo'); document.body.classList.toggle('split', mode === 'local');
-  $('bar').innerHTML = course.sections.slice(1).map(s => `<i style="left:${s.start / course.finish * 100}%"></i>`).join('') + runners.map(r => `<b style="${paint(r)}"></b>`).join('');
+  $('bar').innerHTML = course.sections.slice(1).map(s => `<i style="left:${s.start / course.finish * 100}%"></i>`).join('') + (saved.checkpointOn !== false ? `<i class="checkpoint" style="left:${checkpointAt() / course.finish * 100}%" title="Checkpoint"></i>` : '') + runners.map(r => `<b style="${paint(r)}"></b>`).join('');
   $('tries').textContent = mode === 'solo' ? 'Attempt 1' : 'Race';
   $('pause').textContent = mode === 'online' ? 'Leave' : 'Pause';
   Sound.stop(); if (mode !== 'demo') { document.activeElement?.blur(); if (state === 'count') tickCount(); }
@@ -35,11 +42,14 @@ const roadWidth = n => n > 2 ? 5 : 3;
 const paint = r => r.rgb ? `background:rgb(${r.rgb.map(v => Math.round(v * 255))})` : '';
 const startX = () => saved.practice ? course.sections[saved.from || 0]?.start || 0 : 0;
 
-function home() { room?.close(); room = null; show('home'); begin('demo'); }
+function home() { room?.close(); room = null; course = compileLevel(LEVEL); bot = new Bot(course); show('home'); begin('demo'); }
 function pause() {
   if (mode === 'demo' || state === 'over') return;
   if (mode === 'online') return home();
-  if (state === 'paused') { state = count > 0 && mode !== 'solo' ? 'count' : 'run'; $('card').hidden = true; return; }
+  if (state === 'paused') {
+    Sound.wake(); // 🟢 HOW IT WORKS: Resume audio from this user click if the browser suspended it in the background.
+    state = count > 0 && mode !== 'solo' ? 'count' : 'run'; $('card').hidden = true; return;
+  }
   state = 'paused'; Sound.stop();
   card('Paused', [], [['Keep going', pause], ['Start over', () => begin(mode, runners.map(r => r.slot))], ['Menu', home]]);
 }
@@ -66,6 +76,11 @@ function tick() {
     const i = mine.indexOf(r), k = keys[i], c = r.cube, live = state === 'run';
     r.oldX = c.x + r.coast; r.oldY = c.y;
     if (mode === 'demo') c.step(false, bot.wants(c)); else c.step(live && k.hold > 0, live && k.press);
+    // 🟢 HOW IT WORKS: The single midpoint checkpoint activates only after the player safely crosses it.
+    if (mode === 'solo' && saved.checkpointOn !== false && !saved.practice && !checkpointReached && !c.dead && c.x >= checkpointAt()) {
+      checkpointReached = true;
+      $('tries').textContent = 'Checkpoint!';
+    }
     k.press = false;
     for (const e of c.events) {
       if (mode !== 'demo') Sound.fx(e);
@@ -83,8 +98,9 @@ function tick() {
 }
 function revive(r) {
   const s = sectionAt(course, r.cube.x);
-  if (mode === 'solo') { tries++; $('tries').textContent = `Attempt ${tries}`; clock = 0; keys[0].press = false; }
-  r.place(mode === 'solo' && !saved.practice ? 0 : s.start); r.eye.cut(sectionAt(course, r.cube.x));
+  if (mode === 'solo') { tries++; $('tries').textContent = `Attempt ${tries}${checkpointReached ? ' · CP' : ''}`; clock = 0; keys[0].press = false; }
+  const restartAt = mode === 'solo' && !saved.practice ? (saved.checkpointOn !== false && checkpointReached ? checkpointAt() : 0) : s.start;
+  r.place(restartAt); r.eye.cut(sectionAt(course, r.cube.x));
 }
 function remember(x) {
   if (saved.practice) return;
@@ -156,10 +172,22 @@ function openRoom(code) {
 
 // ---- drawing
 
+function pollControllers() {
+  const pads = saved.controller && mode !== 'demo' && (state === 'run' || state === 'count') && navigator.getGamepads ? [...navigator.getGamepads()].filter(p => p && p.connected).sort((a, b) => a.index - b.index) : [];
+  for (let slot = 0; slot < keys.length; slot++) {
+    const pad = mode === 'local' ? pads[slot] : slot === 0 ? pads[0] : null;
+    const buttons = pad?.buttons || [];
+    const pressed = !!(buttons[0]?.pressed || buttons[12]?.pressed);
+    if (pressed !== gamepadActive[slot]) { gamepadActive[slot] = pressed; if (pressed) down(slot); else up(slot); }
+  }
+}
 function frame(now) {
   requestAnimationFrame(frame);
   const real = Math.max(0, (now - last) / 1000), dt = Math.min(mode === 'online' ? 1 : .1, real); last = now;
   if (document.hidden) return;
+  pollControllers();
+  fpsFrames++; fpsElapsed += real;
+  if (fpsElapsed >= .5) { $('fpsCounter').textContent = 'FPS: ' + Math.round(fpsFrames / fpsElapsed); $('fpsCounter').hidden = !saved.fps; fpsFrames = 0; fpsElapsed = 0; }
   // A slow device gets a softer picture, not a slower game. If softer does not help, the screen is capped, so go back to sharp.
   if (real < .1) pace += (real - pace) * .05;
   slow = pace > .024 ? slow + 1 : 0;
@@ -167,6 +195,7 @@ function frame(now) {
     if (paceBefore && pace > paceBefore * .9) { detail = Math.min(1, detail / .8); capped = true; } else { paceBefore = pace; detail *= .8; }
     slow = 0;
   }
+  // 🔴 DEBUG: spare is accumulated real time measured in fixed simulation steps. Do not replace this with frame-based movement.
   spare += dt / DT; while (spare >= 1) { tick(); spare--; }
   draw(state === 'paused' ? 0 : dt);
 }
@@ -178,8 +207,15 @@ function draw(dt) {
   const each = Math.floor(h / mine.length);
   mine.forEach((r, i) => {
     r.eye.update(dt, r, course, w / each, saved.calm, mode === 'demo' ? .12 : 0);
-    drawStage(R, course, r.eye, r, runners, [0, h - each * (i + 1), w, each], runners.wide, time);
-    const p = panes[i], [trick, note] = p.children, name = r.eye.section.name;
+    // 🟢 HOW IT WORKS: Player 1 is at the bottom; Player 2 sees the same race from the opposite side.
+    // 🟣 BEGINNER TIP: The 180° camera roll changes only the picture, never the shared race or physics.
+    const opposite = mode === 'local' && i === 1;
+    const view = opposite ? { ...r.eye, roll: r.eye.roll + Math.PI } : r.eye;
+    const y = mode === 'local' ? each * i : h - each * (i + 1);
+    drawStage(R, course, view, r, runners, [0, y, w, each], runners.wide, time);
+    const p = mode === 'local' ? panes[1 - i] : panes[i];
+    p.classList.toggle('opposite', opposite);
+    const [trick, note] = p.children, name = r.eye.section.name;
     if (trick.textContent !== name) { trick.textContent = name; trick.classList.remove('new'); void trick.offsetWidth; trick.classList.add('new'); }
     p.classList.toggle('dark', !!r.eye.dark);
     const text = mode === 'local' ? (i ? '↑ or tap this half' : 'W or tap this half') : mode === 'demo' ? (saved.best ? `Your best: ${saved.best}%` : '') : `Speed: ${SPEED} blocks a second`;
@@ -202,7 +238,7 @@ const down = i => { Sound.wake(); keys[i].hold++; keys[i].press = true; };
 const up = i => { keys[i].hold = Math.max(0, keys[i].hold - 1); };
 const held = new Map();
 addEventListener('keydown', e => {
-  if (mode === 'demo' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!saved.keyboard || mode === 'demo' || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); return pause(); }
   if (state === 'paused' || !$('card').hidden) return; // the card's own buttons use the keyboard
   if (e.code === 'KeyR' && mode === 'solo') return begin('solo');
@@ -211,29 +247,49 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (held.has(e.code)) { up(held.get(e.code)); held.delete(e.code); } });
 $('view').addEventListener('pointerdown', e => {
-  if (mode === 'demo' || held.has(e.pointerId) || e.button > 0) return;
+  if (!saved.touch || mode === 'demo' || held.has(e.pointerId) || e.button > 0) return;
   e.preventDefault();
-  const i = mode === 'local' && e.offsetY > $('view').clientHeight / 2 ? 1 : 0; held.set(e.pointerId, i); down(i);
+  // 🟢 HOW IT WORKS: The upper half belongs to Player 2; the lower half belongs to Player 1.
+  const i = mode === 'local' ? (e.offsetY < $('view').clientHeight / 2 ? 1 : 0) : 0;
+  held.set(e.pointerId, i); down(i);
 });
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => { if (held.has(e.pointerId)) { up(held.get(e.pointerId)); held.delete(e.pointerId); } });
 $('view').addEventListener('contextmenu', e => e.preventDefault());
-const letGo = () => { held.clear(); for (const k of keys) k.hold = 0; if ((mode === 'solo' || mode === 'local') && (state === 'run' || state === 'count')) pause(); };
+const letGo = () => { held.clear(); for (const k of keys) k.hold = 0; gamepadActive.fill(false); if ((mode === 'solo' || mode === 'local') && (state === 'run' || state === 'count')) pause(); };
 addEventListener('blur', letGo); document.addEventListener('visibilitychange', () => document.hidden && letGo());
 
 // ---- menu
 
-function show(part) { $('home').hidden = part !== 'home'; $('lobby').hidden = part !== 'lobby'; $('noRoom').hidden = false; $('inRoom').hidden = true; $('netNote').textContent = ''; }
+function show(part) { $('home').hidden = part !== 'home'; $('settings').hidden = part !== 'settings'; $('lobby').hidden = part !== 'lobby'; $('forge').hidden = part !== 'forge'; $('dlc').hidden = part !== 'dlc'; $('noRoom').hidden = false; $('inRoom').hidden = true; $('netNote').textContent = ''; }
 saved.calm ??= matchMedia('(prefers-reduced-motion: reduce)').matches; saved.sound ??= true;
+saved.fps ??= false; saved.keyboard ??= true; saved.touch ??= true; saved.controller ??= false;
 $('from').append(...course.sections.slice(0, -1).map((s, i) => new Option(`${i + 1}. ${s.name}`, i)));
 const options = () => {
   $('practice').checked = !!saved.practice; $('calm').checked = !!saved.calm; $('sound').checked = !!saved.sound;
+  $('fps').checked = !!saved.fps; $('keyboard').checked = !!saved.keyboard; $('touch').checked = !!saved.touch; $('controller').checked = !!saved.controller;
+  $('fpsCounter').hidden = !saved.fps;
+  saved.checkpointOn ??= true;
+  $('checkpointToggle').textContent = `Checkpoint ${saved.checkpointOn ? 'ON' : 'OFF'}`;
+  $('checkpointToggle').setAttribute('aria-pressed', String(!!saved.checkpointOn));
+  $('checkpointToggle').setAttribute('aria-label', `Checkpoint ${saved.checkpointOn ? 'on' : 'off'}`);
   $('from').value = saved.from || 0; $('fromRow').hidden = !saved.practice; Sound.set(!!saved.sound); store();
 };
-for (const id of ['practice', 'calm', 'sound']) $(id).onchange = e => { saved[id] = e.target.checked; options(); };
+for (const id of ['practice', 'calm', 'sound', 'fps', 'keyboard', 'touch', 'controller']) $(id).onchange = e => { saved[id] = e.target.checked; options(); };
 $('from').onchange = e => { saved.from = +e.target.value; store(); };
+$('openSettings').addEventListener('click', event => {
+  event.preventDefault();
+  options(); // Refresh the saved switches before showing the panel.
+  show('settings');
+  $('settings').scrollTop = 0;
+});
+$('settingsBack').onclick = () => show('home');
+$('checkpointToggle').onclick = () => { saved.checkpointOn = !(saved.checkpointOn !== false); options(); };
 $('solo').onclick = () => { Sound.wake(); begin('solo'); };
 $('local').onclick = () => { Sound.wake(); begin('local', [0, 1]); };
 $('online').onclick = () => { Sound.wake(); show('lobby'); };
+$('openForge').onclick = () => { Sound.stop(); show('forge'); };
+$('openDlc').onclick = () => { Sound.stop(); show('dlc'); };
+$('dlcBack').onclick = () => show('home');
 $('pause').onclick = pause; $('back').onclick = () => { room?.close(); room = null; history.replaceState(null, '', location.pathname); show('home'); };
 $('create').onclick = () => openRoom();
 $('joinForm').onsubmit = e => { e.preventDefault(); Sound.wake(); const c = $('code').value.trim().toUpperCase(); if (/^[A-Z]{4}$/.test(c)) openRoom(c); else $('netNote').textContent = 'A room code is four letters.'; };
