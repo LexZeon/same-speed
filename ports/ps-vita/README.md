@@ -2,58 +2,51 @@
 
 A dedicated PlayStation Vita adaptation of Same Speed, built with **Wolff's Godot 4 Vita port**.
 
-- Engine port: [WolffsRoom/godot4-psvita](https://github.com/WolffsRoom/godot4-psvita)
-- Current reference release: [Godot 4 Vita v0.3](https://github.com/WolffsRoom/godot4-psvita/releases/tag/v0.3)
+- Engine: [WolffsRoom/godot4-psvita](https://github.com/WolffsRoom/godot4-psvita)
+- Pinned baseline: [Godot 4 Vita v0.3](https://github.com/WolffsRoom/godot4-psvita/releases/tag/v0.3), Godot 4.8-dev7
 - Development branch: `port/godot-ps-vita`
 
 ## Status
 
-**Native Godot project implementation has started.** The first 2D gameplay prototype is in source control; it has not yet been opened in Wolff's editor, exported, or tested on Vita hardware.
+**Native project and remote VPK export are working in cloud automation.** The latest completed baseline build exported a VPK and separate game-data folder. The code now has an expanded headless gameplay audit. This is still a development build: it has **not** been installed or tested on a physical Vita.
 
-## Engine baseline
-
-Use Wolff's customized **Godot 4.8-dev7** runtime/editor and its matching Vita export template. Do not substitute an ordinary Godot editor or a template from another release.
-
-The v0.3 release provides portable editors for Windows, Linux, and macOS, with an integrated PS Vita export platform. The macOS build is marked by its author as not yet validated on a real Mac. Keep the editor's `vita/` folder in the required location beside the executable (or inside the macOS app bundle).
-
-## Vita target constraints
+## Engine and Vita constraints
 
 - Target viewport: **960 × 544**.
-- Renderer: **Compatibility**.
-- Start with simple CanvasItem/2D and a separately toggleable, low-poly GXM 3D experiment. Keep 2D as the fallback.
-- Wolff's native GXM 2D canvas is the safest starting point.
-- GXM 3D is experimental; use only supported basic meshes/materials and profile on hardware.
-- CanvasItem shaders/materials and post-processing are limited or unsupported. Keep the experimental shader compiler disabled for release builds.
-- Use a small worker-thread count and avoid expensive per-frame scene updates.
+- Renderer: **Compatibility**, using Wolff's native GXM 2D canvas.
+- Two worker threads; fixed-step 120 Hz gameplay simulation.
+- GXM 3D is experimental. Keep the simple 2D view available as the safe fallback.
+- CanvasItem shaders/materials and post-processing are limited or unsupported.
 - Scripts are exported as text; C#, GDExtension, and on-device remote debugging are not supported by this runtime.
+- Rear touch is not exposed to GDScript by the pinned v0.3 runtime; do not claim it is supported.
 
-Read Wolff's release notes and limitations before adding effects or relying on a feature.
+Read Wolff's release notes and limitations before relying on engine features. A newer engine release may be under development; only move the project to a newer version after an official release, matching editor/template pin, and a clean rebuild.
 
 ## Current implementation
 
-The source project is in [`godot/`](godot/README.md). It includes an optional low-poly 3D course/player scene and a 2D fallback. The build workflow converts the approved Community Edition cover into indexed-PNG LiveArea assets. Rear touch remains blocked because Wolff v0.3 exposes front touch but not the rear panel to Godot. It already contains the original 18 course section layouts, constant-speed movement, fixed-step jumping, basic collisions, floor gaps, jump pads, checkpoint/restart logic, a title menu, section-select practice, and simple camera framing. This is a 2D adaptation designed around the port's native GXM canvas; the original browser edition's 3D presentation and advanced visual effects are not ported yet.
+The source project is in [`godot/`](godot/README.md). It includes the original 18 course layouts, constant-speed movement, fixed-step jumping, basic collisions, floor gaps, jump pads, checkpoint/retry logic, menu, practice section selection, pause, settings, and a low-poly optional 3D experiment.
 
-## Build target
-
-First complete and test the full single-player loop: menu → start/practice → all course sections → finish/retry. Then expand into camera/visual effects, settings persistence, audio, Forge, and multiplayer adaptations.
-
-Preserve the browser edition's core rule: the player speed stays constant; visual presentation must not fake a gameplay speed increase.
+The headless gameplay audit checks course structure, speed, jump, landing, spikes, blocks, a full-width gap, jump pads, and finish state. The build workflow also imports the project, smoke-tests scene startup, validates indexed LiveArea image dimensions, and exports a VPK plus separate data folder.
 
 ## Project layout
 
-- `godot/` — Godot project files.
-- `assets/` — Vita-specific art and audio.
-- `docs/` — compatibility notes, test records, and decisions.
-- `PROJECT-PLAN.md` — milestones and acceptance checks.
+- `godot/` — Godot project, scripts, tests, tools, and export preset.
+- `assets/` — approved Community Edition cover art.
+- `docs/` — compatibility notes and technical decisions.
+- `PROJECT-PLAN.md` — milestones and hardware acceptance checks.
+- `FEATURE-PARITY.md` — browser-to-Vita feature tracking.
 
-## Export and device testing
+## Build and install notes
 
-The fork includes a [GitHub Actions build workflow](../../.github/workflows/vita-port-build.yml). It downloads Wolff's v0.3 Linux editor, checks the published SHA-256, imports the Godot project, and attempts to export the VPK and separate data folder. This means we can do source work and remote builds while you're using your phone.
+The [GitHub Actions build workflow](../../.github/workflows/vita-port-build.yml) uses the pinned Wolff v0.3 Linux editor and verifies its SHA-256 before import/export. The export creates a VPK and a separate game data folder. Copy the generated data folder to the location specified by the export configuration/Wolff instructions (currently `ux0:data/samespeedvita/`).
 
-With Separate Folder enabled, copy the generated data folder to `ux0:data/` as described in Wolff's release instructions. A Vita requires the compatible homebrew environment and kubridge; CapUnlocker is optional unless the export preset requires it.
-
-A successful cloud export is only a packaging check. Do not call the port hardware-compatible until the VPK has been installed and tested on a physical Vita. Record the editor version, runtime template, Vita model, firmware/homebrew setup, frame rate, and any issues.
+A successful cloud export proves only that the project imported and packaged. Before calling this port hardware-compatible, install it on a physical Vita and record:
+- Vita model, firmware, HENkaku/Ensō and kubridge setup.
+- Controller and touch behavior.
+- 2D and optional 3D rendering results.
+- FPS/frame pacing, memory, load time, and audio.
+- Separate data-folder installation and clean reinstall.
 
 ## Attribution and licensing
 
-This project uses Wolff's independently maintained Godot Vita port. Preserve its attribution and the upstream Godot and third-party notices. The Same Speed game code and assets must retain their own applicable license and upstream credits; do not assume the engine port's MIT license automatically relicenses game assets.
+This project uses Wolff's independently maintained Godot Vita port. Preserve Wolff, Godot, and third-party notices. The engine's MIT license does not automatically relicense Same Speed's game code or assets.
