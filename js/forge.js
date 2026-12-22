@@ -14,6 +14,7 @@
     front: { yaw: 236, pitch: 15, fov: 52, size: 3.8, up: 1.2, ahead: .3, lead: 2, need: 4, roll: 0 }
   };
   const cameraFields = ['yaw', 'pitch', 'fov', 'up', 'lead', 'roll'];
+  const cameraNumberFields = ['yaw', 'pitch', 'fov', 'size', 'up', 'ahead', 'lead', 'need', 'roll'];
   const cameraLimits = { yaw: [-180, 270], pitch: [0, 85], fov: [18, 112], up: [-1, 5], lead: [-5, 10], roll: [-45, 45] };
   const activeCamera = () => selectedZone ? selectedZone.camera : (window.forgeCamera || cameraPresets.side);
   const applyCamera = values => {
@@ -178,25 +179,28 @@
   };
   // 🟢 HOW IT WORKS: A .same cartridge is versioned JSON data, never executable code.
   $('forgeExport').onclick = () => {
-    const cartridge = { format: 'same-speed-cartridge', version: 1, name: 'Same Speed level', author: '', createdAt: new Date().toISOString(), map };
+    const cartridge = { format: 'same-speed-cartridge', version: 1, name: $('forgeLevelName').value.trim() || 'Untitled course', author: $('forgeAuthor').value.trim(), createdAt: new Date().toISOString(), map };
     const blob = new Blob([JSON.stringify(cartridge, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob), link = document.createElement('a');
-    link.href = url; link.download = 'same-speed-level.same'; link.click();
+    link.href = url; link.download = (cartridge.name.replace(/[^a-z0-9-_]+/gi, '-').replace(/^-|-$/g, '') || 'same-speed-level') + '.same'; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     $('forgeStatus').textContent = 'Exported same-speed-level.same. You can send this cartridge to another device.';
   };
   $('forgeImport').onchange = async e => {
     const file = e.target.files && e.target.files[0]; if (!file) return;
     try {
+      if (file.size > 1024 * 1024) throw Error('Cartridge is larger than the 1 MB safety limit.');
       const cartridge = JSON.parse(await file.text()), incoming = cartridge.map;
       if (cartridge.format !== 'same-speed-cartridge' || cartridge.version !== 1 || !incoming) throw Error('Unsupported .same cartridge version.');
       const valid = a => Array.isArray(a) && a.every(n => Number.isInteger(n) && n >= 0 && n < WIDTH);
       if (!Array.isArray(incoming.floor) || incoming.floor.length !== WIDTH || !incoming.floor.every(v => typeof v === 'boolean') || !valid(incoming.blocks) || !valid(incoming.spikes) || !valid(incoming.pads)) throw Error('Invalid tile layout.');
       const zones = incoming.cameraZones || [];
-      if (!Array.isArray(zones) || zones.length > 24 || zones.some(z => !Number.isInteger(z.start) || !Number.isInteger(z.end) || z.start < 0 || z.end > WIDTH || z.start >= z.end || !z.camera || !cameraFields.every(k => Number.isFinite(z.camera[k])))) throw Error('Invalid camera-zone data.');
+      if (!Array.isArray(zones) || zones.length > 24 || zones.some(z => !Number.isInteger(z.start) || !Number.isInteger(z.end) || z.start < 0 || z.end > WIDTH || z.start >= z.end || !z.camera || !cameraNumberFields.every(k => Number.isFinite(z.camera[k])) || (z.transition && !['smooth', 'cut'].includes(z.transition)))) throw Error('Invalid camera-zone data.');
       // 🟢 HOW IT WORKS: Keep the previous browser save untouched; the imported cartridge opens as a separate workspace.
       map = { floor: [...incoming.floor], blocks: [...incoming.blocks], spikes: [...incoming.spikes], pads: [...incoming.pads], cameraZones: zones.map((z, i) => ({ ...z, id: String(z.id || 'imported-' + i), camera: { ...cameraPresets.side, ...z.camera } })) };
       selectedZone = null; $('forgeZonePanel').hidden = true; window.forgeCamera = null; undo = []; redo = [];
+      $('forgeLevelName').value = String(cartridge.name || 'Imported course').slice(0, 60);
+      $('forgeAuthor').value = String(cartridge.author || '').slice(0, 60);
       draw(); refreshPreview();
       $('forgeStatus').textContent = 'Imported as a separate workspace. Your previous browser save is untouched until you choose Save level.';
     } catch (error) { $('forgeStatus').textContent = 'Import failed: ' + error.message; }
