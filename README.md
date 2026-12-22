@@ -10,7 +10,7 @@ This is **Same Speed: Community Edition**, maintained as **Wonka's community dev
   <a href="https://lexzeon.github.io/same-speed/"><strong>▶ Play the original game</strong></a>
 </p>
 
-![The box running through a tunnel of black frames](cover.jpg)
+![Same Speed: Community Edition cover art](assets/same-speed-community-edition-cover.png)
 
 ![Nine moments from the level, each with a different camera](views.jpg)
 
