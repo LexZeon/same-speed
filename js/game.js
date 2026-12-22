@@ -9,7 +9,9 @@ const saved = (() => { try { return JSON.parse(localStorage.getItem('same-speed'
 const store = () => { try { localStorage.setItem('same-speed', JSON.stringify(saved)); } catch { /* private window */ } };
 
 let mode = 'demo';      // demo, solo, local, online
-let state = 'run';      // run, count, paused, over
+let state = 'run';
+let checkpointReached = false;
+const checkpointAt = () => course.finish / 2;      // run, count, paused, over
 let runners = [], mine = [], clock = 0, count = 0, tries = 1, spare = 0, time = 0, last = 0, detail = 1, slow = 0, pace = .016, paceBefore = 0, capped = false, room = null, results = [];
 const keys = [{ hold: 0, press: false }, { hold: 0, press: false }];
 const clockTime = ticks => (ticks * DT).toFixed(2) + ' s';
@@ -18,6 +20,7 @@ const clockTime = ticks => (ticks * DT).toFixed(2) + ' s';
 
 function begin(newMode, slots = [0]) {
   mode = newMode; state = mode === 'local' || mode === 'online' ? 'count' : 'run';
+  checkpointReached = false; // A fresh run must earn its checkpoint again.
   count = 216; clock = 0; tries = 1; spare = 0; results = [];
   for (const k of keys) { k.hold = 0; k.press = false; }
   const wide = roadWidth(slots.length);
@@ -28,7 +31,7 @@ function begin(newMode, slots = [0]) {
   if (mode === 'solo') for (const r of mine) r.place(startX());
   $('card').hidden = true; $('big').textContent = '';
   document.body.classList.toggle('home', mode === 'demo'); document.body.classList.toggle('split', mode === 'local');
-  $('bar').innerHTML = course.sections.slice(1).map(s => `<i style="left:${s.start / course.finish * 100}%"></i>`).join('') + runners.map(r => `<b style="${paint(r)}"></b>`).join('');
+  $('bar').innerHTML = course.sections.slice(1).map(s => `<i style="left:${s.start / course.finish * 100}%"></i>`).join('') + `<i class="checkpoint" style="left:${checkpointAt() / course.finish * 100}%" title="Checkpoint"></i>` + runners.map(r => `<b style="${paint(r)}"></b>`).join('');
   $('tries').textContent = mode === 'solo' ? 'Attempt 1' : 'Race';
   $('pause').textContent = mode === 'online' ? 'Leave' : 'Pause';
   Sound.stop(); if (mode !== 'demo') { document.activeElement?.blur(); if (state === 'count') tickCount(); }
@@ -68,6 +71,11 @@ function tick() {
     const i = mine.indexOf(r), k = keys[i], c = r.cube, live = state === 'run';
     r.oldX = c.x + r.coast; r.oldY = c.y;
     if (mode === 'demo') c.step(false, bot.wants(c)); else c.step(live && k.hold > 0, live && k.press);
+    // 🟢 HOW IT WORKS: The single midpoint checkpoint activates only after the player safely crosses it.
+    if (mode === 'solo' && !saved.practice && !checkpointReached && !c.dead && c.x >= checkpointAt()) {
+      checkpointReached = true;
+      $('tries').textContent = 'Checkpoint!';
+    }
     k.press = false;
     for (const e of c.events) {
       if (mode !== 'demo') Sound.fx(e);
@@ -85,8 +93,9 @@ function tick() {
 }
 function revive(r) {
   const s = sectionAt(course, r.cube.x);
-  if (mode === 'solo') { tries++; $('tries').textContent = `Attempt ${tries}`; clock = 0; keys[0].press = false; }
-  r.place(mode === 'solo' && !saved.practice ? 0 : s.start); r.eye.cut(sectionAt(course, r.cube.x));
+  if (mode === 'solo') { tries++; $('tries').textContent = `Attempt ${tries}${checkpointReached ? ' · CP' : ''}`; clock = 0; keys[0].press = false; }
+  const restartAt = mode === 'solo' && !saved.practice ? (checkpointReached ? checkpointAt() : 0) : s.start;
+  r.place(restartAt); r.eye.cut(sectionAt(course, r.cube.x));
 }
 function remember(x) {
   if (saved.practice) return;
