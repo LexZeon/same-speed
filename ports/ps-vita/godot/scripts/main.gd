@@ -22,6 +22,8 @@ var menu_items := ["START TO FINISH", "PRACTICE", "SETTINGS"]
 var menu_index := 0
 var settings_items := ["STEADY CAMERA: ON", "FPS COUNTER: OFF", "3D VIEW: OFF", "BACK"]
 var settings_index := 0
+var analog_x_engaged := false
+var analog_y_engaged := false
 var practice_mode := false
 var practice_section_index := 0
 var steady_camera := true
@@ -225,6 +227,21 @@ func _input(event: InputEvent) -> void:
 				_pause()
 		elif event.button_index == JOY_BUTTON_A:
 			jump_held = false
+
+	elif event is InputEventJoypadMotion:
+		# 🟢 One navigation step per stick tilt; release to neutral before repeating.
+		if absf(event.axis_value) < 0.35:
+			if event.axis == JOY_AXIS_LEFT_X:
+				analog_x_engaged = false
+			elif event.axis == JOY_AXIS_LEFT_Y:
+				analog_y_engaged = false
+		elif event.axis == JOY_AXIS_LEFT_X and absf(event.axis_value) >= 0.6 and not analog_x_engaged:
+			analog_x_engaged = true
+			if mode == "menu" and menu_index == 1:
+				practice_section_index = posmod(practice_section_index + (1 if event.axis_value > 0.0 else -1), course["sections"].size())
+		elif event.axis == JOY_AXIS_LEFT_Y and absf(event.axis_value) >= 0.6 and not analog_y_engaged:
+			analog_y_engaged = true
+			_move_menu(1 if event.axis_value > 0.0 else -1)
 
 	elif event is InputEventScreenTouch:
 		if event.pressed:
