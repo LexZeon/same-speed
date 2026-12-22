@@ -71,6 +71,17 @@ The **Forge** button opens a beginner-friendly level-building sandbox. Place and
 
 Forge is an early editor: levels are currently saved locally in the browser, and sharing/exporting levels is not implemented yet.
 
+## Ports and platform editions
+
+The browser-based Community Edition remains the reference version. Platform ports are developed independently so each can use the controls, performance limits, and interface conventions of its target device.
+
+| Port | Planned direction | Development branch |
+| --- | --- | --- |
+| **Godot — PlayStation Vita Edition** | A dedicated Godot port for PS Vita, with Vita controls, a handheld-friendly interface, and performance-conscious rendering. | `port/godot-ps-vita` |
+| **Apple Watch Edition** | A compact watch-first adaptation designed around the smaller display, touch interaction, and short play sessions. | `port/apple-watch` |
+
+Both ports are **experimental projects**, not released builds. Their branches are separate from `main` and from each other; port-specific work should stay in its matching branch. Shared design notes can be proposed for the main project through a pull request.
+
 ## Project map
 
 | Path | Purpose |
