@@ -48,7 +48,9 @@
   const showCamera = open => {
     cameraOpen = open; $('forgeCameraPanel').hidden = !open;
     $('forgeCameraToggle').textContent = open ? 'Hide camera lab' : 'Experiment with camera';
-    if (open && !window.forgeCamera) applyCamera(cameraPresets.side);
+    if (open && selectedZone) applyCamera(selectedZone.camera);
+    else if (open && !window.forgeCamera) applyCamera(cameraPresets.side);
+    $('forgeCameraToggle').setAttribute('aria-expanded', String(open));
   };
 
   // 🟢 HOW IT WORKS: Store a snapshot before each edit so Undo can restore the previous layout.
