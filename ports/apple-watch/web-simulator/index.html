@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b0a">
+<title>Same Speed · Watch Lab</title>
+<style>
+:root{color-scheme:dark;--green:#9dff75;--muted:#8c9990;--line:#26332a;--panel:#101713}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1b2b20 0,#080b0a 55%);color:#eff8f0;font:15px/1.45 ui-sans-serif,system-ui,-apple-system,sans-serif;min-height:100vh}
+header{max-width:1050px;margin:auto;padding:26px 20px 12px;display:flex;justify-content:space-between;gap:12px;align-items:center}h1{font-size:clamp(22px,4vw,32px);margin:0;letter-spacing:-.04em}h1 span{color:var(--green)}.eyebrow{color:var(--muted);font-size:11px;letter-spacing:.18em;text-transform:uppercase}main{max-width:1050px;margin:auto;padding:12px 20px 40px;display:grid;grid-template-columns:minmax(260px,390px) 1fr;gap:28px;align-items:start}
+.device-area{display:grid;place-items:center;min-height:500px}.watch{width:min(82vw,330px);aspect-ratio:1/1.18;background:linear-gradient(145deg,#414744,#101311 24%,#050606 70%,#3a403c);border:7px solid #3c433f;border-radius:43%;padding:12px;box-shadow:0 24px 65px #000b,inset 0 0 0 2px #080a09;position:relative}.watch:after{content:"";position:absolute;right:-13px;top:35%;height:55px;width:9px;border-radius:0 8px 8px 0;background:linear-gradient(90deg,#202522,#737b75,#252a26)}
+.screen{height:100%;border-radius:39%;background:#020403;overflow:hidden;position:relative;border:2px solid #1b211d;display:flex;flex-direction:column;padding:18px 15px 15px;text-align:center}.screen-top{font-size:9px;color:#839087;letter-spacing:.12em}.game-title{font-weight:800;font-size:15px;letter-spacing:.08em;margin:7px 0 1px}.game-sub{font-size:9px;color:#7e8d81}.track{position:relative;flex:1;min-height:180px;margin:10px 3px 7px;border-left:1px solid #1a2a1d;border-right:1px solid #1a2a1d;background:repeating-linear-gradient(0deg,transparent 0 35px,#17251a 36px 37px),linear-gradient(90deg,#060a07,#0a110b 50%,#060a07);overflow:hidden}
+.track:before,.track:after{content:"";position:absolute;top:0;bottom:0;width:1px;background:#1c2c20;left:33.3%}.track:after{left:66.6%}.lane-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 85%,#9dff7510,transparent 48%)}
+.obstacle{position:absolute;width:23px;height:15px;background:#ff625e;border-radius:4px;box-shadow:0 0 12px #ff625e55;transform:translateX(-50%)}.player{position:absolute;bottom:15%;width:24px;height:24px;transform:translateX(-50%);background:var(--green);border-radius:6px;box-shadow:0 0 17px #9dff7599,0 0 3px white;transition:left .06s linear}.track-label{position:absolute;bottom:5px;left:0;right:0;color:#536256;font-size:8px;letter-spacing:.16em}.watch-status{font-size:10px;color:var(--green);min-height:15px}.watch-footer{font-size:8px;color:#69756b;margin-top:3px}
+.crown{position:absolute;right:-22px;top:41%;width:27px;height:42px;border-radius:7px;background:repeating-linear-gradient(0deg,#727a74 0 2px,#333a35 2px 4px);border:2px solid #151a16;box-shadow:2px 3px 5px #000}
+.panel{display:grid;gap:14px}.card{background:linear-gradient(145deg,#141d17,#0d120f);border:1px solid var(--line);border-radius:18px;padding:17px}.card h2{font-size:14px;margin:0 0 12px}.muted{color:var(--muted)}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.controls{display:flex;gap:9px;flex-wrap:wrap}.button{border:1px solid #39483d;background:#18221b;color:#eff8f0;border-radius:11px;padding:10px 13px;font:inherit;font-size:12px;cursor:pointer}.button.primary{background:var(--green);border-color:var(--green);color:#071007;font-weight:750}.button:active{transform:scale(.97)}.button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:3px}.crown-pad{display:flex;align-items:center;gap:12px}.crown-wheel{width:58px;height:58px;border-radius:50%;border:3px solid #536158;background:repeating-conic-gradient(#1a241d 0 8deg,#344239 8deg 12deg);display:grid;place-items:center;touch-action:none;user-select:none}.crown-wheel span{width:30px;height:30px;border-radius:50%;background:#0a0f0b;border:1px solid #5a695d;display:grid;place-items:center;color:var(--green);font-size:17px}.range{width:100%;accent-color:var(--green)}.metric{font-variant-numeric:tabular-nums;color:var(--green)}.tabs{display:flex;gap:6px}.tab{flex:1}.tab[aria-pressed=true]{border-color:var(--green);color:var(--green);background:#1b2a1d}.note{font-size:12px;color:#aab7ad}.tiny{font-size:10px;color:#77857a}.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:10px;background:#090e0b;border:1px solid #1e2a21;border-radius:10px}.stat strong{display:block;color:var(--green);font-size:17px}.stat span{font-size:9px;color:var(--muted)}footer{max-width:1050px;margin:auto;padding:0 20px 28px;color:#667269;font-size:11px}
+@media(max-width:720px){main{grid-template-columns:1fr;gap:8px}.device-area{min-height:410px}.watch{width:min(72vw,290px)}header{padding-top:18px}.panel{max-width:560px;width:100%;margin:auto}}
+</style>
+</head>
+<body>
+<header><div><div class="eyebrow">Same Speed · Community Edition</div><h1>Apple Watch <span>Lab</span></h1></div><div class="eyebrow">WEB PROTOTYPE 0.1</div></header>
+<main>
+<section class="device-area" aria-label="Interactive Apple Watch preview">
+ <div class="watch"><div class="screen">
+  <div class="screen-top">9:41 · SAME SPEED</div><div class="game-title">SAME SPEED</div><div class="game-sub">CROWN TO STEER</div>
+  <div class="track" id="track"><div class="lane-glow"></div><div class="player" id="player"></div><div class="track-label">STAY IN YOUR LANE</div></div>
+  <div class="watch-status" id="watchStatus">READY · TAP TO START</div><div class="watch-footer">HOLD YOUR LINE</div>
+ </div><div class="crown" aria-hidden="true"></div></div>
+</section>
+<section class="panel">
+ <div class="card"><div class="row"><h2>Live controls</h2><span class="tiny" id="stateText">READY</span></div><div class="controls"><button class="button primary" id="startBtn">Start game</button><button class="button" id="resetBtn">Restart</button></div><p class="note">Steer with the virtual Digital Crown, swipe across the watch, or use your keyboard's ← and → keys.</p>
+ <div class="crown-pad"><div class="crown-wheel" id="crownWheel" role="slider" aria-label="Virtual Digital Crown" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="0"><span>↻</span></div><div style="flex:1"><div class="row"><span class="tiny">LEFT</span><strong class="metric" id="positionText">CENTER</strong><span class="tiny">RIGHT</span></div><input class="range" id="steering" type="range" min="-100" max="100" value="0" aria-label="Steering position"></div></div></div>
+ <div class="card"><h2>Prototype selector</h2><div class="tabs"><button class="button tab" id="swiftTab" aria-pressed="true">Swift / SwiftUI</button><button class="button tab" id="flutterTab" aria-pressed="false">FlutterWatch</button></div><p class="note" id="prototypeNote">Native watchOS concept. This browser preview mirrors the shared gameplay contract; it does not execute Swift.</p></div>
+ <div class="card"><h2>Run telemetry</h2><div class="stat-grid"><div class="stat"><strong id="distance">0%</strong><span>COURSE</span></div><div class="stat"><strong id="fps">60</strong><span>PREVIEW FPS</span></div><div class="stat"><strong id="hits">0</strong><span>COLLISIONS</span></div></div><p class="tiny">Browser timing is approximate and is not a watch performance benchmark.</p></div>
+ <div class="card"><h2>Input & device notes</h2><p class="note">The wheel is a simulated input. On a real Apple Watch, SwiftUI uses Digital Crown rotation events. Browser pages cannot access the physical Crown API.</p><p class="note">The preview is responsive, so open this page on your phone to test the small-screen layout.</p></div>
+</section>
+</main>
+<footer>Unofficial development preview · Not an Apple product · Same Speed Apple Watch experiments</footer>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), track=$('track'), player=$('player'), steering=$('steering');
+let x=0,playing=false,progress=0,hits=0,last=performance.now(),frames=0,fpsAt=last,obstacles=[],raf=0,lastSpawn=0;
+const lanes=[17,50,83];
+function setPosition(v){x=Math.max(-100,Math.min(100,Number(v)||0));steering.value=x;$('positionText').textContent=x<-35?'LEFT':x>35?'RIGHT':'CENTER';$('crownWheel').setAttribute('aria-valuenow',Math.round(x));player.style.left=(50+x*.33)+'%'}
+function spawn(){const lane=lanes[Math.floor(Math.random()*3)];const el=document.createElement('div');el.className='obstacle';el.style.left=lane+'%';el.style.top='-18px';track.appendChild(el);obstacles.push({el,y:-18,lane})}
+function end(message){playing=false;$('watchStatus').textContent=message;$('stateText').textContent=message.includes('CRASH')?'CRASHED':'FINISHED';$('startBtn').textContent='Play again'}
+function reset(){playing=false;progress=0;hits=0;obstacles.forEach(o=>o.el.remove());obstacles=[];setPosition(0);$('distance').textContent='0%';$('hits').textContent='0';$('watchStatus').textContent='READY · TAP TO START';$('stateText').textContent='READY';$('startBtn').textContent='Start game'}
+function start(){if(progress>=100||!playing){if(progress>=100||$('stateText').textContent==='CRASHED')reset();playing=true;$('watchStatus').textContent='RUNNING · STEER';$('stateText').textContent='RUNNING';$('startBtn').textContent='Pause'}}else{playing=false;$('watchStatus').textContent='PAUSED';$('stateText').textContent='PAUSED';$('startBtn').textContent='Resume'}}
+function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;frames++;if(now-fpsAt>=1000){$('fps').textContent=Math.round(frames*1000/(now-fpsAt));frames=0;fpsAt=now}
+ if(playing){progress=Math.min(100,progress+dt*7);$('distance').textContent=Math.floor(progress)+'%';if(now-lastSpawn>850){spawn();lastSpawn=now}
+ obstacles.forEach(o=>{o.y+=dt*100;o.el.style.top=o.y+'px'});const hit=obstacles.find(o=>o.y>track.clientHeight*.68&&o.y<track.clientHeight*.88&&Math.abs(o.lane-(50+x*.33))<13);if(hit){hits++;$('hits').textContent=hits;hit.el.remove();obstacles=obstacles.filter(o=>o!==hit);end('CRASH · TRY AGAIN')}
+ obstacles=obstacles.filter(o=>{if(o.y>track.clientHeight+20){o.el.remove();return false}return true});if(progress>=100)end('FINISH · NICE RUN')}
+ raf=requestAnimationFrame(tick)}
+$('startBtn').addEventListener('click',start);$('resetBtn').addEventListener('click',reset);steering.addEventListener('input',e=>setPosition(e.target.value));
+$('crownWheel').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setPosition(x+(e.key==='ArrowLeft'?-10:10))}});
+let dragging=false,lastY=0;$('crownWheel').addEventListener('pointerdown',e=>{dragging=true;lastY=e.clientY;$('crownWheel').setPointerCapture(e.pointerId)});$('crownWheel').addEventListener('pointermove',e=>{if(dragging){setPosition(x+(lastY-e.clientY)*1.4);lastY=e.clientY}});$('crownWheel').addEventListener('pointerup',()=>dragging=false);$('crownWheel').addEventListener('pointercancel',()=>dragging=false);
+let swipeX=null;track.addEventListener('pointerdown',e=>{swipeX=e.clientX});track.addEventListener('pointermove',e=>{if(swipeX!==null){setPosition(x+(e.clientX-swipeX)*.8);swipeX=e.clientX}});track.addEventListener('pointerup',()=>swipeX=null);track.addEventListener('pointercancel',()=>swipeX=null);
+$('swiftTab').addEventListener('click',()=>select('swift'));$('flutterTab').addEventListener('click',()=>select('flutter'));
+function select(which){const swift=which==='swift';$('swiftTab').setAttribute('aria-pressed',swift);$('flutterTab').setAttribute('aria-pressed',!swift);$('prototypeNote').textContent=swift?'Native watchOS concept. This browser preview mirrors the shared gameplay contract; it does not execute Swift.':'FlutterWatch / Dart concept. This browser preview mirrors the shared gameplay contract; it does not execute Flutter or the FlutterWatch Crown plugin.'}
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')setPosition(x-8);if(e.key==='ArrowRight')setPosition(x+8);if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();start()}});
+setPosition(0);raf=requestAnimationFrame(tick);
+})();
+</script>
+</body></html>
