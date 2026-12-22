@@ -169,3 +169,27 @@ kbd { font: inherit; font-weight: 700; border: 2px solid var(--ink); padding: 0 
 /* 🟢 HOW IT WORKS: A quiet edition label distinguishes this community fork without replacing the original game title. */
 .edition-label { font-size: 10px; font-weight: 900; letter-spacing: .16em; color: #666; margin-top: -10px; }
 @media (max-width: 820px) and (orientation: portrait) { .edition-label { margin-top: -2px; font-size: 9px; } }
+
+
+/* 🟢 HOW IT WORKS: The DLC panel previews the planned pack without pretending checkout is live. */
+#home > #openDlc { background: #ededed; }
+#home > #openDlc:hover, #home > #openDlc:focus-visible { background: var(--ink); color: var(--paper); }
+.dlc-panel { width: 100%; padding: 22px 24px 26px; overflow: auto; background: var(--paper); }
+.dlc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.dlc-head h2 { font-size: clamp(32px, 4vw, 46px); font-weight: 900; line-height: 1; margin: 5px 0 9px; }
+.dlc-head p { max-width: 32em; }
+.dlc-kicker, .dlc-price-label { font-size: 10px; font-weight: 900; letter-spacing: .13em; }
+.dlc-price { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; margin: 20px 0 14px; border-block: 3px solid var(--ink); }
+.dlc-price strong { display: block; font-size: 42px; line-height: 1; font-weight: 900; }
+.dlc-status { border: 2px solid var(--ink); padding: 6px 9px; font-size: 10px; font-weight: 900; letter-spacing: .08em; }
+.dlc-levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dlc-level { min-height: 76px; padding: 11px; border: 2px solid var(--ink); background: #ededed; display: flex; flex-direction: column; justify-content: space-between; }
+.dlc-level span { font-size: 11px; font-weight: 900; letter-spacing: .1em; color: #666; }
+.dlc-level b { font-size: 15px; }
+.dlc-level:last-child { grid-column: 1 / -1; }
+.dlc-note { margin-top: 16px; font-size: 12px; color: #555; }
+@media (max-width: 820px) and (orientation: portrait) {
+  .dlc-panel { padding: 16px 18px 24px; }
+  .dlc-head { align-items: center; }
+  .dlc-level { min-height: 68px; }
+}
