@@ -8,13 +8,13 @@ Reference:
 
 ## Milestone 0 — Editor and runtime setup
 
-- [ ] Download the v0.3 editor package for the development computer.
-- [ ] Keep the required `vita/` support folder beside the editor (or inside the macOS app bundle).
-- [ ] Open the included example project and inspect its PS Vita export preset.
-- [ ] Confirm the matching v0.3 runtime template is available.
-- [ ] Record host OS, editor package, template version, and SHA-256 from Wolff's release page.
+- [x] Pin Wolff's v0.3 Linux editor package and SHA-256 in the GitHub Actions workflow.
+- [x] Add a cloud workflow to import the project and export a VPK without a local computer.
+- [ ] Confirm the matching v0.3 runtime template is found by the workflow.
+- [ ] Confirm the included reference export and preset behavior.
+- [ ] Record the editor package, template version, and SHA-256 used by the successful build.
 - [ ] Confirm the Vita has a compatible homebrew setup and kubridge; note CapUnlocker availability.
-- [ ] Export and install Wolff's Showcase or SelfTest VPK before testing our own project.
+- [ ] Obtain Wolff's Showcase or SelfTest VPK from the official release and install it on the Vita.
 - [ ] Save the device self-test report and record any failures.
 
 **Gate:** Do not start game implementation until the editor opens a project and the reference VPK runs on the target Vita.
