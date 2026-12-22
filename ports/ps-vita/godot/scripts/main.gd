@@ -111,7 +111,7 @@ func _save_best() -> void:
 	file.save("user://same_speed_vita.cfg")
 
 func _process(delta: float) -> void:
-	var safe_delta := min(delta, 0.1)
+	var safe_delta: float = minf(delta, 0.1)
 	elapsed += safe_delta
 	fps_clock += delta
 	fps_frames += 1
@@ -233,7 +233,7 @@ func _input(event: InputEvent) -> void:
 			elif mode == "paused":
 				_pause()
 			elif mode == "menu":
-				var tap_y := event.position.y
+				var tap_y: float = event.position.y
 				if tap_y > 280.0 and tap_y < 480.0:
 					menu_index = int(clamp(floor((tap_y - 290.0) / 62.0), 0.0, 2.0))
 					_select_menu()
@@ -334,7 +334,7 @@ func _draw_menu(fg: Color, soft: Color) -> void:
 		var selected := i == menu_index
 		if selected:
 			draw_rect(Rect2(60, y - 32, 540, 46), fg)
-		var label := menu_items[i]
+		var label: String = menu_items[i]
 		if i == 1:
 			label = "PRACTICE  —  SECTION %02d" % (practice_section_index + 1)
 		draw_string(ThemeDB.fallback_font, Vector2(82, y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, bg_color(fg) if selected else fg)
@@ -356,7 +356,7 @@ func _draw_settings(fg: Color, soft: Color) -> void:
 
 func _draw_game(fg: Color, soft: Color, dark: bool) -> void:
 	if not use_3d_view:
-		var camera_x := runner.x - PLAYER_SCREEN_X / TILE
+		var camera_x: float = runner.x - PLAYER_SCREEN_X / TILE
 		var start_col := int(floor(camera_x)) - 1
 		var end_col := int(ceil(camera_x + SCREEN_W / TILE)) + 1
 		var view_name := String(_current_section().get("view", "side"))
@@ -374,32 +374,32 @@ func _draw_game(fg: Color, soft: Color, dark: bool) -> void:
 				floor_y = FLOOR_SCREEN_Y
 		if not steady_camera:
 			floor_y += sin(elapsed * 5.0) * 3.0
-		var checkpoint_screen_x := (checkpoint_x - camera_x) * TILE
+		var checkpoint_screen_x: float = (checkpoint_x - camera_x) * TILE
 		if not practice_mode and not checkpoint_reached and checkpoint_screen_x >= 0.0 and checkpoint_screen_x <= SCREEN_W:
 			draw_line(Vector2(checkpoint_screen_x, 150), Vector2(checkpoint_screen_x, floor_y + 8.0), ACCENT, 2.0)
-		var finish_screen_x := (float(course["finish"]) - camera_x) * TILE
+		var finish_screen_x: float = (float(course["finish"]) - camera_x) * TILE
 		if finish_screen_x >= 0.0 and finish_screen_x <= SCREEN_W:
 			draw_line(Vector2(finish_screen_x, 120), Vector2(finish_screen_x, floor_y + 8.0), fg, 3.0)
 		for col in range(max(0, start_col), min(course["solid"].size(), end_col)):
-			var screen_x := (float(col) - camera_x) * TILE
+			var screen_x: float = (float(col) - camera_x) * TILE
 			for platform in course["solid"][col]:
 				if platform.x < -50.0:
 					draw_rect(Rect2(screen_x, floor_y, TILE + 1, 9), fg)
 				else:
-					var top_y := floor_y - platform.y * TILE
-					var block_height := (platform.y - platform.x) * TILE
+					var top_y: float = floor_y - platform.y * TILE
+					var block_height: float = (platform.y - platform.x) * TILE
 					draw_rect(Rect2(screen_x, top_y, TILE + 1, block_height), fg)
 			for spike in course["spikes"][col]:
-				var spike_x := screen_x + TILE * 0.5
-				var low_y := floor_y - spike.x * TILE
-				var high_y := floor_y - spike.y * TILE
-				var tip_y := high_y if spike.z > 0.0 else low_y
-				var base_y := low_y if spike.z > 0.0 else high_y
+				var spike_x: float = screen_x + TILE * 0.5
+				var low_y: float = floor_y - spike.x * TILE
+				var high_y: float = floor_y - spike.y * TILE
+				var tip_y: float = high_y if spike.z > 0.0 else low_y
+				var base_y: float = low_y if spike.z > 0.0 else high_y
 				var points := PackedVector2Array([Vector2(spike_x - 16, base_y), Vector2(spike_x, tip_y), Vector2(spike_x + 16, base_y)])
 				draw_colored_polygon(points, fg)
 				draw_polyline(PackedVector2Array([points[0], points[1], points[2]]), bg_color(fg), 1.0)
 	
-		var player_y := floor_y - (runner.y + 0.5) * TILE
+		var player_y: float = floor_y - (runner.y + 0.5) * TILE
 		_draw_box(Vector2(PLAYER_SCREEN_X, player_y), TILE * 0.78, fg)
 		# 🟢 HOW IT WORKS: The antenna is a single thin stem and a small square tip, matching the original box design.
 		draw_line(Vector2(PLAYER_SCREEN_X, player_y - TILE * 0.38), Vector2(PLAYER_SCREEN_X + 5, player_y - TILE * 0.78), fg, 2.0)
