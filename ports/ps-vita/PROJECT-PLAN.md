@@ -21,30 +21,35 @@ Reference:
 
 ## Milestone 1 — Same Speed project boot
 
-- [ ] Create a clean Godot project in `godot/` using the matching Wolff editor.
-- [ ] Set viewport to 960 × 544 and renderer to Compatibility.
-- [ ] Create a minimal boot scene and confirm it exports.
+- [x] Create a clean Godot project in `godot/` using the matching Wolff editor.
+- [x] Set viewport to 960 × 544 and renderer to Compatibility.
+- [x] Create the first boot scene and menu source.
+- [ ] Open the project in Wolff's editor and confirm it imports without errors.
+- [ ] Export a test VPK.
 - [ ] Test controller input (D-pad, analog, face buttons, shoulders, START/SELECT).
 - [ ] Test front touch only if it adds value; physical controls are primary.
 - [ ] Confirm audio output and external data-folder loading.
 
 ## Milestone 2 — Rendering and movement prototype
 
-- [ ] Validate a simple 2D scene using the native GXM canvas.
-- [ ] Validate a minimal 3D scene using only basic supported meshes/materials.
+- [x] Implement a 2D drawing pass using basic GXM-friendly CanvasItem operations.
+- [x] Implement fixed-step forward movement with constant player speed.
+- [x] Implement jump, obstacle collision, restart, and finish state in source.
+- [x] Add an FPS counter option and progress display.
+- [ ] Validate the scene in Wolff's desktop editor.
+- [ ] Export and test the scene on a physical Vita.
+- [ ] Validate a minimal 3D scene using supported meshes/materials.
 - [ ] Compare 2D and 3D options on actual Vita hardware.
-- [ ] Implement fixed-step forward movement with constant player speed.
-- [ ] Implement jump, one obstacle, collision, restart, and finish.
-- [ ] Add a low-cost debug overlay for FPS/frame time and player state.
 
 **Gate:** Choose the final presentation approach only after measuring it on hardware. GXM 3D is experimental, so keep a 2D fallback prototype.
 
 ## Milestone 3 — Playable vertical slice
 
-- [ ] Build a short track with clear timing cues.
-- [ ] Add Vita-friendly menus and pause/restart controls.
-- [ ] Add steady-camera comfort option.
-- [ ] Test frame pacing, input latency, memory, and loading.
+- [x] Port all 18 original section layouts into native course data.
+- [x] Add a Vita-friendly title menu and practice section selector.
+- [x] Add pause/restart controls and a steady-camera option.
+- [ ] Add timing cues, audio feedback, and persistent settings.
+- [ ] Test frame pacing, input latency, memory, and loading on hardware.
 - [ ] Keep unsupported shader effects and post-processing out of the baseline.
 
 ## Milestone 4 — Content and release preparation
