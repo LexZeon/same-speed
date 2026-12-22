@@ -86,6 +86,7 @@ Forge supports camera zones, live camera previews, undo/redo, browser saves, and
 | `js/online.js` | PeerJS room and multiplayer communication |
 | `js/game.js` | Main game loop, input, menus, settings, and game modes |
 | `js/forge.js` | Level editor, camera zones, `.same` cartridge import/export, and playtest preview |
+| `js/cartridge.js` | Standalone `.same` file validation, safe to test without a browser |
 | `test.js` | Automated simulation and level-fairness checks |
 | `GAME-VISION.md` | Creative direction and possible future content |
 | `AGENTS.md` | Project rules and guidance for AI coding assistants |
