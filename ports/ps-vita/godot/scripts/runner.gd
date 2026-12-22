@@ -9,6 +9,11 @@ const JUMP_TIME := 0.42
 const GRAVITY := 8.0 * JUMP_HEIGHT / (JUMP_TIME * JUMP_TIME)
 const JUMP_VELOCITY := 4.0 * JUMP_HEIGHT / JUMP_TIME
 const PLAYER_HALF_WIDTH := 0.42
+const PLAYER_HEIGHT := 1.0
+const LANDING_TOLERANCE := 0.3
+const SPIKE_MARGIN := 0.06
+const PAD_JUMP_HEIGHT := 4.0
+const FALL_DEATH_LIMIT := -0.4
 const BUFFER_STEPS := 10
 const COYOTE_STEPS := 4
 
@@ -21,7 +26,6 @@ var finished := false
 var jump_buffer := 0
 var coyote_steps := 0
 var last_event := ""
-var checkpoint_x := 0.0
 
 func reset(start_x: float = 0.0) -> void:
 	x = start_x
@@ -35,6 +39,8 @@ func reset(start_x: float = 0.0) -> void:
 	last_event = ""
 
 func step(course: Dictionary, hold_jump: bool, pressed_jump: bool) -> void:
+	# 🟢 HOW IT WORKS: Each call advances exactly one 120 Hz simulation step.
+	# Keep this function independent of rendering so FPS cannot change game speed.
 	if dead or finished:
 		return
 
@@ -47,7 +53,7 @@ func step(course: Dictionary, hold_jump: bool, pressed_jump: bool) -> void:
 
 	var column := int(floor(x))
 	if grounded and course["pads"].has(column):
-		velocity_y = sqrt(2.0 * GRAVITY * 4.0)
+		velocity_y = sqrt(2.0 * GRAVITY * PAD_JUMP_HEIGHT)
 		grounded = false
 		jump_buffer = 0
 		last_event = "pad"
@@ -73,14 +79,14 @@ func step(course: Dictionary, hold_jump: bool, pressed_jump: bool) -> void:
 		for platform in course["solid"][col]:
 			var bottom: float = platform.x
 			var top: float = platform.y
-			if y >= top or y + 1.0 <= bottom:
+			if y >= top or y + PLAYER_HEIGHT <= bottom:
 				continue
-			if velocity_y <= 0.0 and previous_y >= top - 0.3:
+			if velocity_y <= 0.0 and previous_y >= top - LANDING_TOLERANCE:
 				y = top
 				velocity_y = 0.0
 				grounded = true
 				landed = true
-			elif velocity_y > 0.0 and y + 1.0 - bottom < 0.3:
+			elif velocity_y > 0.0 and y + PLAYER_HEIGHT - bottom < LANDING_TOLERANCE:
 				y = bottom - 1.0
 				velocity_y = 0.0
 			else:
@@ -101,7 +107,7 @@ func step(course: Dictionary, hold_jump: bool, pressed_jump: bool) -> void:
 	elif not grounded and coyote_steps > 0:
 		coyote_steps -= 1
 
-	if y < -0.4:
+	if y < FALL_DEATH_LIMIT:
 		dead = true
 		last_event = "crash"
 		return
@@ -112,8 +118,8 @@ func step(course: Dictionary, hold_jump: bool, pressed_jump: bool) -> void:
 		for spike in course["spikes"][col]:
 			var low: float = spike.x
 			var high: float = spike.y
-			if x + 0.42 > float(col) + 0.32 and x - 0.42 < float(col) + 0.68:
-				if y + 0.06 < high and y + 0.94 > low:
+			if x + PLAYER_HALF_WIDTH > float(col) + 0.32 and x - PLAYER_HALF_WIDTH < float(col) + 0.68:
+				if y + SPIKE_MARGIN < high and y + PLAYER_HEIGHT - SPIKE_MARGIN > low:
 					dead = true
 					last_event = "crash"
 					return
