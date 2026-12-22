@@ -3,8 +3,8 @@
 (() => {
   const $ = id => document.getElementById(id);
   const WIDTH = 24;
-  const blank = () => ({ floor: Array(WIDTH).fill(true), blocks: [], spikes: [], pads: [] });
-  let map = blank(), tool = 'floor', undo = [], redo = [];
+  const blank = () => ({ floor: Array(WIDTH).fill(true), blocks: [], spikes: [], pads: [], cameraZones: [] });
+  let map = blank(), tool = 'floor', undo = [], redo = [], selectedZone = null, zoneNumber = 0;
   let cameraOpen = false;
   const cameraPresets = {
     side: { yaw: 0, pitch: 2, fov: 18, size: 4.4, up: 1.7, ahead: .4, lead: 0, need: 7.5, roll: 0 },
@@ -15,14 +15,33 @@
   };
   const cameraFields = ['yaw', 'pitch', 'fov', 'up', 'lead', 'roll'];
   const cameraLimits = { yaw: [-180, 270], pitch: [0, 85], fov: [18, 112], up: [-1, 5], lead: [-5, 10], roll: [-45, 45] };
+  const activeCamera = () => selectedZone ? selectedZone.camera : (window.forgeCamera || cameraPresets.side);
   const applyCamera = values => {
-    window.forgeCamera = { ...(window.forgeCamera || cameraPresets.side), ...values };
+    const next = { ...activeCamera(), ...values };
+    if (selectedZone) { selectedZone.camera = next; window.forgeCamera = null; }
+    else window.forgeCamera = next;
     cameraFields.forEach(key => {
       const input = $('camera' + key[0].toUpperCase() + key.slice(1));
       const output = $('camera' + key[0].toUpperCase() + key.slice(1) + 'Value');
-      if (input) input.value = window.forgeCamera[key];
-      if (output) output.textContent = Number(window.forgeCamera[key]).toFixed(1).replace('.0', '') + (key === 'fov' || key === 'yaw' || key === 'pitch' || key === 'roll' ? '°' : '');
+      if (input) input.value = next[key];
+      if (output) output.textContent = Number(next[key]).toFixed(1).replace('.0', '') + (key === 'fov' || key === 'yaw' || key === 'pitch' || key === 'roll' ? '°' : '');
     });
+    if (selectedZone) refreshPreview();
+  };
+  const selectZone = zone => {
+    selectedZone = zone || null;
+    $('forgeZonePanel').hidden = !selectedZone;
+    if (selectedZone) {
+      window.forgeCamera = null;
+      $('zoneRange').textContent = 'Columns ' + (selectedZone.start + 1) + '–' + selectedZone.end;
+      $('zoneTransition').value = selectedZone.transition || 'smooth';
+      $('zoneDuration').value = selectedZone.duration ?? .7;
+      $('forgeCameraPanel').hidden = false;
+      cameraOpen = true;
+      $('forgeCameraToggle').textContent = 'Hide camera lab';
+      applyCamera(selectedZone.camera);
+    }
+    draw();
   };
   const showCamera = open => {
     cameraOpen = open; $('forgeCameraPanel').hidden = !open;
@@ -47,12 +66,25 @@
       block: 'Block: tap the middle row to add or remove a platform.',
       spike: 'Spike: tap the top row to add or remove a hazard.',
       pad: 'Jump pad: tap the middle row to add or remove an automatic launch pad.',
-      erase: 'Erase: tap any tile to clear the object there.'
+      erase: 'Erase: tap any tile to clear the object there.',
+      zone: 'Camera zone: tap a column to create a 3-column zone, or tap an existing zone to edit it.'
     })[tool];
   };
   const toggle = (list, x) => list.includes(x) ? list.filter(n => n !== x) : [...list, x];
 
   function edit(row, x) {
+    if (tool === 'zone') {
+      const found = map.cameraZones.find(z => x >= z.start && x < z.end);
+      if (found) selectZone(found);
+      else {
+        remember();
+        const zone = { id: 'zone-' + (++zoneNumber), start: x, end: Math.min(WIDTH, x + 3), camera: { ...cameraPresets.chase }, transition: 'smooth', duration: .7 };
+        map.cameraZones.push(zone);
+        selectZone(zone);
+        refreshPreview();
+      }
+      return;
+    }
     const before = snapshot();
     if (tool === 'floor' && row === 2) map.floor[x] = !map.floor[x];
     else if (tool === 'block' && row === 1) { map.blocks = toggle(map.blocks, x); map.pads = map.pads.filter(n => n !== x); }
@@ -71,6 +103,8 @@
     for (let row = 0; row < 3; row++) for (let x = 0; x < WIDTH; x++) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'forge-tile';
       let mark = '', label = 'Empty';
+      const zone = map.cameraZones.find(z => x >= z.start && x < z.end);
+      if (zone) { b.classList.add('camera-zone'); label = 'Camera zone'; if (row === 0) mark = '◉'; }
       if (row === 0 && map.spikes.includes(x)) { mark = '▲'; label = 'Spike'; b.classList.add('spike'); }
       if (row === 1 && map.blocks.includes(x)) { mark = '■'; label = 'Block'; b.classList.add('block'); }
       if (row === 1 && map.pads.includes(x)) { mark = '↟'; label = 'Jump pad'; b.classList.add('pad'); }
@@ -88,7 +122,7 @@
     const middle = Array.from({ length: WIDTH }, (_, x) => map.blocks.includes(x) ? '#' : map.pads.includes(x) ? '*' : ' ').join('');
     const floor = map.floor.map(on => on ? '=' : ' ').join('');
     // The same compiler used by the shipped levels checks and builds this course.
-    return compileLevel([{ name: 'Forge test', view: 'side', dark: 0, look: {}, map: [top, middle, floor] }]);
+    return compileLevel([{ name: 'Forge test', view: 'side', dark: 0, look: {}, cameraZones: map.cameraZones, map: [top, middle, floor] }]);
   }
 
   // 🟢 HOW IT WORKS: Rebuild the same live game scene whenever the editor map changes.
