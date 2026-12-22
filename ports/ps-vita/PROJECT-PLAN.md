@@ -11,7 +11,7 @@ Reference:
 - [x] Pin Wolff's v0.3 Linux editor package and SHA-256 in GitHub Actions.
 - [x] Import the project with the matching editor in cloud automation.
 - [x] Export a VPK and separate game-data folder in cloud automation.
-- [ ] Confirm the matching runtime template is present and verified by the export tool.
+- [x] Confirm the matching runtime template is present and verified by the export tool.
 - [ ] Install Wolff's Showcase or SelfTest VPK on the target Vita.
 - [ ] Confirm the Vita's homebrew setup and kubridge; record CapUnlocker availability.
 - [ ] Save the device self-test report.
@@ -81,7 +81,7 @@ Reference:
 - Host: GitHub Actions, Ubuntu 22.04.
 - Project import and scene startup smoke test: passed.
 - Course-data audit: passed.
-- Runner gameplay audit: expanded checks are running in CI; record the final run before treating them as passed.
+- Runner gameplay audit: passed in run #26 — course data, speed, jump, landing, spikes, blocks, gap, jump pad, finish.
 - VPK export: previous baseline run passed and artifact contents were inspected.
 - Hardware: not tested.
 
