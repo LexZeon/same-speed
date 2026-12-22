@@ -1,7 +1,8 @@
 // 🟢 HOW IT WORKS: This file connects input, simulation, rendering, menus, and the three game modes.
 
 const $ = id => document.getElementById(id);
-const course = compileLevel(LEVEL), bot = new Bot(course), R = createRenderer($('view'));
+let course = compileLevel(LEVEL), bot = new Bot(course);
+const R = createRenderer($('view'));
 const panes = [...document.querySelectorAll('.pane')];
 // 🟣 BEGINNER TIP: Saved options are optional. The try/catch keeps the game usable when browser storage is blocked.
 const saved = (() => { try { return JSON.parse(localStorage.getItem('same-speed')) || {}; } catch { return {}; } })();
@@ -36,7 +37,7 @@ const roadWidth = n => n > 2 ? 5 : 3;
 const paint = r => r.rgb ? `background:rgb(${r.rgb.map(v => Math.round(v * 255))})` : '';
 const startX = () => saved.practice ? course.sections[saved.from || 0]?.start || 0 : 0;
 
-function home() { room?.close(); room = null; show('home'); begin('demo'); }
+function home() { room?.close(); room = null; course = compileLevel(LEVEL); bot = new Bot(course); show('home'); begin('demo'); }
 function pause() {
   if (mode === 'demo' || state === 'over') return;
   if (mode === 'online') return home();
@@ -224,7 +225,7 @@ addEventListener('blur', letGo); document.addEventListener('visibilitychange', (
 
 // ---- menu
 
-function show(part) { $('home').hidden = part !== 'home'; $('lobby').hidden = part !== 'lobby'; $('noRoom').hidden = false; $('inRoom').hidden = true; $('netNote').textContent = ''; }
+function show(part) { $('home').hidden = part !== 'home'; $('lobby').hidden = part !== 'lobby'; $('forge').hidden = part !== 'forge'; $('noRoom').hidden = false; $('inRoom').hidden = true; $('netNote').textContent = ''; }
 saved.calm ??= matchMedia('(prefers-reduced-motion: reduce)').matches; saved.sound ??= true;
 $('from').append(...course.sections.slice(0, -1).map((s, i) => new Option(`${i + 1}. ${s.name}`, i)));
 const options = () => {
@@ -236,6 +237,7 @@ $('from').onchange = e => { saved.from = +e.target.value; store(); };
 $('solo').onclick = () => { Sound.wake(); begin('solo'); };
 $('local').onclick = () => { Sound.wake(); begin('local', [0, 1]); };
 $('online').onclick = () => { Sound.wake(); show('lobby'); };
+$('openForge').onclick = () => { Sound.stop(); show('forge'); };
 $('pause').onclick = pause; $('back').onclick = () => { room?.close(); room = null; history.replaceState(null, '', location.pathname); show('home'); };
 $('create').onclick = () => openRoom();
 $('joinForm').onsubmit = e => { e.preventDefault(); Sound.wake(); const c = $('code').value.trim().toUpperCase(); if (/^[A-Z]{4}$/.test(c)) openRoom(c); else $('netNote').textContent = 'A room code is four letters.'; };
