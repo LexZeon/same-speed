@@ -1,8 +1,9 @@
-// The loop, the controls, the menus and the three ways to play.
+// 🟢 HOW IT WORKS: This file connects input, simulation, rendering, menus, and the three game modes.
 
 const $ = id => document.getElementById(id);
 const course = compileLevel(LEVEL), bot = new Bot(course), R = createRenderer($('view'));
 const panes = [...document.querySelectorAll('.pane')];
+// 🟣 BEGINNER TIP: Saved options are optional. The try/catch keeps the game usable when browser storage is blocked.
 const saved = (() => { try { return JSON.parse(localStorage.getItem('same-speed')) || {}; } catch { return {}; } })();
 const store = () => { try { localStorage.setItem('same-speed', JSON.stringify(saved)); } catch { /* private window */ } };
 
@@ -167,6 +168,7 @@ function frame(now) {
     if (paceBefore && pace > paceBefore * .9) { detail = Math.min(1, detail / .8); capped = true; } else { paceBefore = pace; detail *= .8; }
     slow = 0;
   }
+  // 🔴 DEBUG: spare is accumulated real time measured in fixed simulation steps. Do not replace this with frame-based movement.
   spare += dt / DT; while (spare >= 1) { tick(); spare--; }
   draw(state === 'paused' ? 0 : dt);
 }
