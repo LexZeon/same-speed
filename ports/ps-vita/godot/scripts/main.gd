@@ -12,11 +12,12 @@ const SCREEN_H := 544.0
 const TILE := 42.0
 const PLAYER_SCREEN_X := 230.0
 const FLOOR_SCREEN_Y := 405.0
-const SPEED := 10.0
 
+# ── Course and simulation state ─────────────────────────────────────────────
 var course: Dictionary = {}
 var runner = RunnerScript.new()
 var mode := "menu"
+# ── Menu and settings state ─────────────────────────────────────────────────
 var menu_items := ["START TO FINISH", "PRACTICE", "SETTINGS"]
 var menu_index := 0
 var settings_items := ["STEADY CAMERA: ON", "FPS COUNTER: OFF", "3D VIEW: OFF", "BACK"]
@@ -26,6 +27,7 @@ var practice_section_index := 0
 var steady_camera := true
 var show_fps := false
 var use_3d_view := false
+# ── Fixed-step timing and input state ───────────────────────────────────────
 var jump_held := false
 var jump_pressed := false
 var accumulator := 0.0
@@ -34,7 +36,6 @@ var attempt := 1
 var best_percent := 0
 var message_timer := 0.0
 var message := ""
-var section_index := 0
 var course_sections: Array = []
 var world_length := 0.0
 var checkpoint_x := 0.0
