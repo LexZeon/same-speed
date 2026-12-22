@@ -1,6 +1,6 @@
 # PlayStation Vita Edition — Project Plan
 
-Engine: **Wolff's Godot 4 Vita port**, release v0.3 (Godot 4.8-dev7 baseline).
+Engine: **Wolff's Godot 4 Vita port**, pinned to v0.3 (Godot 4.8-dev7).
 
 Reference:
 - https://github.com/WolffsRoom/godot4-psvita
@@ -8,58 +8,58 @@ Reference:
 
 ## Milestone 0 — Editor and runtime setup
 
-- [x] Pin Wolff's v0.3 Linux editor package and SHA-256 in the GitHub Actions workflow.
-- [x] Add a cloud workflow to import the project and export a VPK without a local computer.
-- [ ] Confirm the matching v0.3 runtime template is found by the workflow.
-- [ ] Confirm the included reference export and preset behavior.
-- [ ] Record the editor package, template version, and SHA-256 used by the successful build.
-- [ ] Confirm the Vita has a compatible homebrew setup and kubridge; note CapUnlocker availability.
-- [ ] Obtain Wolff's Showcase or SelfTest VPK from the official release and install it on the Vita.
-- [ ] Save the device self-test report and record any failures.
+- [x] Pin Wolff's v0.3 Linux editor package and SHA-256 in GitHub Actions.
+- [x] Import the project with the matching editor in cloud automation.
+- [x] Export a VPK and separate game-data folder in cloud automation.
+- [ ] Confirm the matching runtime template is present and verified by the export tool.
+- [ ] Install Wolff's Showcase or SelfTest VPK on the target Vita.
+- [ ] Confirm the Vita's homebrew setup and kubridge; record CapUnlocker availability.
+- [ ] Save the device self-test report.
 
-**Gate:** Do not start game implementation until the editor opens a project and the reference VPK runs on the target Vita.
+**Gate:** The cloud export is a packaging milestone only. Physical device validation remains required.
 
 ## Milestone 1 — Same Speed project boot
 
-- [x] Create a clean Godot project in `godot/` using the matching Wolff editor.
-- [x] Set viewport to 960 × 544 and renderer to Compatibility.
-- [x] Create the first boot scene and menu source.
-- [ ] Open the project in Wolff's editor and confirm it imports without errors.
-- [ ] Export a test VPK.
-- [ ] Test controller input (D-pad, analog, face buttons, shoulders, START/SELECT).
-- [ ] Test front touch only if it adds value; physical controls are primary.
-- [ ] Confirm audio output and external data-folder loading.
+- [x] Create the Godot project in `godot/`.
+- [x] Set viewport to 960 × 544 and Compatibility renderer.
+- [x] Create the boot scene, menu, and input paths.
+- [x] Import and smoke-test scene startup in headless CI.
+- [x] Produce a cloud VPK artifact.
+- [ ] Test D-pad, analog sticks, face buttons, shoulders, START/SELECT on Vita.
+- [ ] Test front touch and external data-folder loading on Vita.
+- [ ] Confirm audio output on Vita.
 
 ## Milestone 2 — Rendering and movement prototype
 
-- [x] Implement a 2D drawing pass using basic GXM-friendly CanvasItem operations.
-- [x] Implement fixed-step forward movement with constant player speed.
-- [x] Implement jump, obstacle collision, restart, and finish state in source.
-- [x] Add an FPS counter option and progress display.
-- [ ] Validate the scene in Wolff's desktop editor.
-- [ ] Export and test the scene on a physical Vita.
-- [ ] Validate a minimal 3D scene using supported meshes/materials.
-- [ ] Compare 2D and 3D options on actual Vita hardware.
+- [x] Implement GXM-friendly 2D drawing source.
+- [x] Implement fixed-step movement at constant 10 blocks/second.
+- [x] Implement jump, collision, restart, and finish source.
+- [x] Add FPS counter option and progress display.
+- [x] Add automated tests for speed, jump, landing, spikes, blocks, gaps, jump pads, and finish.
+- [ ] Validate visual output in Wolff's desktop editor.
+- [ ] Export and test on a physical Vita.
+- [ ] Validate the optional 3D scene on hardware and compare it with 2D.
 
-**Gate:** Choose the final presentation approach only after measuring it on hardware. GXM 3D is experimental, so keep a 2D fallback prototype.
+**Gate:** Choose the final presentation approach only after measuring it on hardware. GXM 3D remains experimental; keep 2D available.
 
 ## Milestone 3 — Playable vertical slice
 
 - [x] Port all 18 original section layouts into native course data.
-- [x] Add a Vita-friendly title menu and practice section selector.
-- [x] Add pause/restart controls and a steady-camera option.
+- [x] Add title menu, Start to Finish, and Practice section selection.
+- [x] Add pause/restart controls and steady-camera option.
+- [x] Add headless checks for course data structure.
 - [ ] Add timing cues, audio feedback, and persistent settings.
 - [ ] Test frame pacing, input latency, memory, and loading on hardware.
-- [ ] Keep unsupported shader effects and post-processing out of the baseline.
+- [ ] Test the full campaign from menu through finish on hardware.
 
 ## Milestone 4 — Content and release preparation
 
-- [ ] Add more obstacles and sections after the vertical slice is stable.
-- [ ] Add audio and save/settings handling.
-- [ ] Design LiveArea icon, background, and startup artwork in the exact PNG-8 sizes required by the exporter.
-- [ ] Configure unique 9-character Title ID and app metadata.
+- [x] Generate LiveArea icon, background, and startup images at exact indexed-PNG sizes.
+- [x] Configure Vita title metadata and export preset.
+- [ ] Add audio and settings persistence.
 - [ ] Test separate data-folder installation and clean reinstall.
 - [ ] Prepare installation guide, credits, license notices, and release notes.
+- [ ] Validate a release candidate on physical Vita hardware.
 
 ## Vita-specific engineering rules
 
@@ -67,19 +67,22 @@ Reference:
 - Target 960 × 544 and Compatibility renderer.
 - Prefer simple GXM-supported 2D drawing for UI.
 - Treat GXM 3D as experimental; profile every 3D feature on hardware.
-- Avoid CanvasItem shaders/materials, CanvasGroup effects, GPU particles, and screen-space post effects unless a tested workaround exists.
+- Avoid unsupported CanvasItem shaders/materials, CanvasGroup effects, GPU particles, and screen-space post effects.
 - Do not rely on C#, GDExtension, or remote debugging.
 - Keep gameplay simulation separate from rendering.
 - Keep the player speed constant at the same design value as the browser game unless a documented platform adaptation is approved.
-- Keep all Vita-specific work on `port/godot-ps-vita`.
+- Keep Vita-specific work on `port/godot-ps-vita`.
 
 ## Test record
 
-For each test, record:
-- Host OS and Wolff editor package/version.
-- Runtime/export template version and checksum.
-- Vita model and firmware/homebrew environment.
-- Scene and controls tested.
-- Average FPS and frame-time stability.
-- Memory observations, load time, audio behavior, and bugs.
-- Whether the result was tested on desktop, emulator, or physical Vita.
+### Cloud audit — 2026-12-22
+
+- Engine/editor: Wolff Godot 4 Vita v0.3, Godot 4.8-dev7.
+- Host: GitHub Actions, Ubuntu 22.04.
+- Project import and scene startup smoke test: passed.
+- Course-data audit: passed.
+- Runner gameplay audit: expanded checks are running in CI; record the final run before treating them as passed.
+- VPK export: previous baseline run passed and artifact contents were inspected.
+- Hardware: not tested.
+
+For each physical test, record Vita model, firmware/homebrew environment, controls tested, FPS/frame pacing, memory, loading, audio, and installation results.
