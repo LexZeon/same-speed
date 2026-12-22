@@ -1,26 +1,43 @@
 # Same Speed Vita — Godot Project
 
-This folder contains the first native Godot gameplay implementation for Wolff's Godot 4 Vita port. It is source code only so far; no VPK has been exported or hardware-tested.
+This is the native PlayStation Vita project for Same Speed, built with **Wolff's Godot 4 Vita v0.3** (Godot 4.8-dev7).
 
 ## Open the project
 
-Open this folder in Wolff's Godot 4 Vita editor (v0.3 / Godot 4.8-dev7). The project is configured for:
-- 960 × 544
+Open this folder with Wolff's matching editor and keep its `vita/` support folder beside the editor executable. Project target:
+
+- 960 × 544 viewport
 - Compatibility renderer
 - Two worker threads
-- 120 Hz fixed-step game simulation
+- 120 Hz fixed-step gameplay simulation
 - Native GXM-friendly 2D drawing
 
-## Current prototype
+## Code map
 
-- Original course section names and obstacle layouts are represented in `scripts/course_data.gd`.
-- Constant-speed movement: 10 blocks per second.
-- Fixed-step jump and collision simulation.
-- Spikes, blocks, floor gaps, jump pads, restart, finish, and midpoint checkpoint groundwork.
-- Main menu, Start to Finish, Practice, and comfort/performance settings.
-- Keyboard, controller, and touch input paths.
-- Experimental low-poly 3D course/player scene with a one-antenna box runner; toggle it in Settings. The 2D renderer remains the safe fallback.
-- Rear touch is not wired yet: Wolff v0.3 currently exposes front-touch events only to Godot. A native engine input extension is required before the rear panel can be read reliably.
+| File | Responsibility |
+| --- | --- |
+| `main.tscn` | Root scene; connects the 2D game controller and optional 3D presentation |
+| `scripts/main.gd` | Menu, input, game state, course compilation, HUD, and 2D drawing |
+| `scripts/runner.gd` | Fixed-step movement, jump timing, collisions, crash, and finish events |
+| `scripts/course_data.gd` | Readable section maps and their camera/theme metadata |
+| `scripts/world_3d.gd` | Experimental low-poly GXM 3D scene; not the default renderer |
+| `tests/runner_audit.gd` | Headless course and gameplay regression checks |
+| `tools/prepare_livearea.py` | Converts the approved cover into exact-size indexed PNGs |
+| `export_presets.cfg` | Vita title metadata, LiveArea assets, and separate data-folder export |
+
+**🟢 How it fits together:** `main.gd` owns the game flow and passes the compiled course to `runner.gd`. The runner never draws anything. The 2D renderer and optional 3D scene read the same runner state, so presentation changes cannot alter movement speed.
+
+**🟣 Beginner tip:** For obstacle layout changes, edit `course_data.gd`. For movement or collision changes, edit `runner.gd` and add a matching test in `tests/runner_audit.gd`.
+
+## Current gameplay
+
+- Original 18-section course layout represented in native course data.
+- Constant 10-block-per-second forward movement.
+- Fixed-step jump, jump buffering, coyote time, landing, and collision handling.
+- Spikes, solid blocks, floor gaps, jump pads, finish, and midpoint checkpoint/retry flow.
+- Main menu, Start to Finish, Practice section selection, pause, and settings.
+- Keyboard, controller, and front-touch input paths.
+- Optional experimental low-poly 3D scene with the original single-antenna box runner. Keep 2D as the fallback until the 3D path is profiled on a real Vita.
 
 ## Controls
 
@@ -31,14 +48,23 @@ Open this folder in Wolff's Godot 4 Vita editor (v0.3 / Godot 4.8-dev7). The pro
 | Back / pause | Circle / START | Escape / P |
 | Hold jump | Hold Cross | Hold Space / Up / W |
 | Experimental 3D view | Settings → 3D View | Same toggle |
-| Rear touch panel | Not exposed by current runtime | Not available in editor |
+| Rear touch panel | Not exposed by current runtime | Not available |
 
-## Remote build from a phone
+Rear touch is intentionally not advertised as supported: the selected Wolff v0.3 runtime exposes front-touch events but not rear-panel input to GDScript.
 
-The repository includes [a GitHub Actions workflow](../../../.github/workflows/vita-port-build.yml). It downloads the pinned Wolff v0.3 Linux editor, verifies its SHA-256, imports this project headlessly, exports a VPK, and uploads the VPK plus separate data folder as a workflow artifact. That lets us build without installing Godot on your phone.
+## Automated checks and build
 
-Open the fork's **Actions** tab and select **Vita port — validate and export** to inspect a run. A successful artifact is not proof of hardware compatibility.
+The [Vita Actions workflow](../../../.github/workflows/vita-port-build.yml) downloads the pinned Wolff v0.3 Linux editor, verifies its SHA-256, imports the project, runs a scene smoke test and the headless gameplay audit, checks LiveArea image dimensions/palette format, exports the VPK, and uploads the VPK plus separate data folder.
 
-## Important
+The gameplay audit covers course row widths/symbols/finish marker, constant speed, jump, landing, spike collision, block collision, a full-width gap, jump pad, and finish trigger.
 
-This is the first implementation pass, not yet a verified VPK. Desktop editor preview is not a Vita emulator. Validate each milestone on physical hardware, especially input mapping, renderer compatibility, and frame pacing.
+A successful headless run or VPK export is **not** a physical Vita compatibility test. Controller mapping, front touch, GXM rendering, 3D performance, frame pacing, audio, and data-folder installation still require device validation.
+
+Latest audit/build: [GitHub Actions](https://github.com/Wonka15/same-speed/actions).
+
+## Important limitations
+
+- GXM 3D is experimental; keep it optional.
+- Rear touch is unavailable through the pinned runtime.
+- No physical Vita validation has been completed.
+- The browser edition's advanced effects, audio, Forge, and multiplayer are not yet ported.
