@@ -29,17 +29,28 @@ class Eye {
 
   update(dt, me, course, aspect, calm, lift = 0) {
     const section = sectionAt(course, me.px), L = this.look;
+    // 🟢 HOW IT WORKS: A Forge camera zone temporarily replaces the section camera while the runner is inside it.
+    // The zone only changes the Eye (the picture); Cube physics never reads camera data.
+    const zone = (course.cameraZones || []).find(z => me.px >= z.start && me.px < z.end);
+    const cameraKey = zone ? zone.id : 'section:' + course.sections.indexOf(section);
     if (!this.section) this.cut(section);
-    if (section !== this.section) { this.from = { ...this.view }; this.section = section; this.t = 0; this.kick = 1; }
-    this.t = Math.min(1, this.t + dt / .7);
-    const to = VIEWS[section.view], e = smooth(this.t);
-    for (const k in to) this.view[k] = this.t < 1 ? mix(this.from[k], to[k], e) : to[k];
+    if (cameraKey !== this.cameraKey) {
+      this.from = { ...this.view };
+      this.cameraKey = cameraKey;
+      this.t = 0;
+      this.kick = 1;
+    }
+    this.section = section;
+    const duration = zone ? clamp(zone.duration || .7, .05, 3) : .7;
+    this.t = Math.min(1, this.t + dt / duration);
+    const to = zone ? zone.camera : VIEWS[section.view], e = smooth(this.t);
+    for (const k in to) this.view[k] = this.t < 1 ? mix(this.from[k] ?? to[k], to[k], e) : to[k];
     for (const k of LOOKS) L[k] += ((section.look[k] || 0) - L[k]) * near01(5, dt);
     this.progress = clamp((me.px - section.start) / (section.end - section.start));
 
     const v = this.view;
     // 🟢 HOW IT WORKS: Forge can temporarily override camera values while the game keeps its normal level camera settings.
-    if (window.forgeCamera) Object.assign(v, window.forgeCamera);
+    if (window.forgeCamera && !zone) Object.assign(v, window.forgeCamera);
     const yaw = v.yaw * RAD, pitch = v.pitch * RAD, c = Math.cos(yaw), s = Math.sin(yaw);
     this.cos = c; this.sin = s; this.dark = section.dark; this.calm = calm;
     this.kick *= Math.exp(-dt * 3.2); this.shake *= Math.exp(-dt * 7);
