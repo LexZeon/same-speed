@@ -12,8 +12,6 @@
 	<string>APPL</string>
 	<key>WKApplication</key>
 	<true/>
-	<key>WKCompanionAppBundleIdentifier</key>
-	<string>com.wonka15.samespeed</string>
 	<key>WKSupportsAlwaysOnDisplay</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
