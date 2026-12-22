@@ -164,3 +164,8 @@ kbd { font: inherit; font-weight: 700; border: 2px solid var(--ink); padding: 0 
 #home > #local:hover, #home > #local:focus-visible,
 #home > #online:hover, #home > #online:focus-visible,
 #home > #openForge:hover, #home > #openForge:focus-visible { background: var(--ink); color: var(--paper); }
+
+
+/* 🟢 HOW IT WORKS: A quiet edition label distinguishes this community fork without replacing the original game title. */
+.edition-label { font-size: 10px; font-weight: 900; letter-spacing: .16em; color: #666; margin-top: -10px; }
+@media (max-width: 820px) and (orientation: portrait) { .edition-label { margin-top: -2px; font-size: 9px; } }
