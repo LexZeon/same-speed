@@ -1,5 +1,5 @@
-// The camera, the box and everything around it. The rules never look at this file:
-// whatever happens here, the box still moves at the same speed.
+// 🟢 HOW IT WORKS: This file controls the camera, visual effects, and how the world is presented. The simulation never reads it.
+// 🔴 DEBUG: A visual change must never alter collision results or the constant movement speed.
 
 const TAU = Math.PI * 2, RAD = Math.PI / 180;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
