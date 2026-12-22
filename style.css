@@ -28,6 +28,8 @@ button { cursor: pointer; background: none; border: 0; border-radius: 0; }
 .pane + .pane, .split .pane { height: 50%; bottom: auto; }
 .pane + .pane { display: none; top: 50%; }
 .split .pane + .pane { display: flex; }
+/* 🟢 HOW IT WORKS: Player 2's labels and section info face the opposite side too. */
+.split .pane.opposite { transform: rotate(180deg); }
 .split .pane + .pane::before { content: ""; position: absolute; left: 0; right: 0; top: -4px; height: 8px; background: #fff; border-block: 3px solid #000; box-shadow: 0 0 0 1px #fff; }
 .trick { font-weight: 800; font-size: clamp(22px, 3.4vw, 46px); line-height: 1.05; letter-spacing: -.01em; transform-origin: 0 50%; align-self: flex-start; background: #fff; padding: 2px 8px 4px; margin-left: -8px; }
 .trick.new { animation: arrive .45s cubic-bezier(.2, .9, .2, 1); }
