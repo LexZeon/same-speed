@@ -37,21 +37,35 @@ Possible themes and mechanics include:
 
 Every visual trick must leave the next obstacle readable and the jump timing fair. Keep the **Steady camera** option available, and test camera effects for comfort as well as spectacle.
 
+## First premium expansion — quick plan
+
+The proposed first paid expansion is a **downloadable level pack containing five exclusive levels**. The community edition remains free; the pack is separate optional content that players can purchase and add to the game.
+
+Possible level concepts (working titles, not final commitments):
+
+1. **Overdrive** — the world appears to accelerate while the box stays at its normal speed.
+2. **Distortion** — forced perspective and stretching environments.
+3. **Vertigo** — dramatic but readable camera angles and perspective shifts.
+4. **Hyperspace** — tunnels, parallax, and intense visual motion.
+5. **No Return** — a memorable finale combining the pack's illusions.
+
+Keep obstacle timing fair and preserve the **Steady camera** option. The pack should be tested with the free community game before release.
+
 ## Possible expansion and paid-content plan
 
 One possible business model is to keep the current game available as a free base edition and offer optional, separately developed level packs or expansions.
 
-A level pack could introduce a new visual theme, a collection of levels, and a fresh set of perception tricks. A tentative example price discussed is **US$5 per expansion**. This is only an idea to evaluate—not a decided price or a promise to customers.
+A tentative example price discussed is **US$5 for the five-level pack**. This is an idea to evaluate—not a decided price or a promise to customers. A storefront such as itch.io could be considered for distribution.
 
 Before selling an expansion, decide together:
 
 - What content is included and how much playtime it offers.
-- Whether the pack is sold on itch.io, Steam, or another storefront.
-- How buyers receive updates and support.
+- How buyers download, install, and update the pack.
 - Whether the free base game remains available and supported.
 - How the paid content is licensed and distributed.
+- How compatibility with future community-game updates will be maintained.
 
-**Important licensing note:** the current repository uses the MIT License. That license permits people to use, modify, distribute, and sell the code as long as they keep the required copyright and permission notices. Making a paid edition does not make the already MIT-licensed code exclusive. If the team wants some future expansion code, levels, or assets to be distributed under different terms, agree on ownership and licensing first, and keep those materials separate from the public MIT-licensed project as appropriate. Get qualified legal advice if needed.
+**Important licensing note:** the current repository uses the MIT License. That license permits people to use, modify, distribute, and sell the code as long as they keep the required copyright and permission notices. Making a paid edition does not make the already MIT-licensed code exclusive. If the team wants future expansion code, levels, or assets to be distributed under different terms, agree on ownership and licensing first, and keep those materials separate from the public MIT-licensed project as appropriate. Get qualified legal advice if needed.
 
 ## Collaboration and revenue discussion
 
