@@ -19,12 +19,13 @@ var runner = RunnerScript.new()
 var mode := "menu"
 var menu_items := ["START TO FINISH", "PRACTICE", "SETTINGS"]
 var menu_index := 0
-var settings_items := ["STEADY CAMERA: ON", "FPS COUNTER: OFF", "BACK"]
+var settings_items := ["STEADY CAMERA: ON", "FPS COUNTER: OFF", "3D VIEW: OFF", "BACK"]
 var settings_index := 0
 var practice_mode := false
 var practice_section_index := 0
 var steady_camera := true
 var show_fps := false
+var use_3d_view := false
 var jump_held := false
 var jump_pressed := false
 var accumulator := 0.0
@@ -272,6 +273,9 @@ func _select_menu() -> void:
 				show_fps = not show_fps
 				settings_items[1] = "FPS COUNTER: " + ("ON" if show_fps else "OFF")
 			2:
+				use_3d_view = not use_3d_view
+				settings_items[2] = "3D VIEW: " + ("ON" if use_3d_view else "OFF")
+			3:
 				mode = "menu"
 	queue_redraw()
 
@@ -305,7 +309,8 @@ func _draw() -> void:
 	var bg := INK if dark else PAPER
 	var fg := PAPER if dark else INK
 	var soft := Color(0.34, 0.35, 0.36) if dark else Color(0.68, 0.69, 0.67)
-	draw_rect(Rect2(Vector2.ZERO, Vector2(SCREEN_W, SCREEN_H)), bg)
+	if not use_3d_view:
+		draw_rect(Rect2(Vector2.ZERO, Vector2(SCREEN_W, SCREEN_H)), bg)
 	if mode == "menu":
 		_draw_menu(fg, soft)
 	elif mode == "settings":
@@ -350,55 +355,56 @@ func _draw_settings(fg: Color, soft: Color) -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(60, 510), "CIRCLE / ESC  BACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, soft)
 
 func _draw_game(fg: Color, soft: Color, dark: bool) -> void:
-	var camera_x := runner.x - PLAYER_SCREEN_X / TILE
-	var start_col := int(floor(camera_x)) - 1
-	var end_col := int(ceil(camera_x + SCREEN_W / TILE)) + 1
-	var view_name := String(_current_section().get("view", "side"))
-	var floor_y := FLOOR_SCREEN_Y
-	# 🟢 HOW IT WORKS: Vita camera presets become restrained 2D framing changes first.
-	# The full 3D camera language remains a later GXM experiment.
-	match view_name:
-		"low":
-			floor_y = 388.0
-		"high":
-			floor_y = 420.0
-		"chase":
-			floor_y = 398.0
-		_:
-			floor_y = FLOOR_SCREEN_Y
-	if not steady_camera:
-		floor_y += sin(elapsed * 5.0) * 3.0
-	var checkpoint_screen_x := (checkpoint_x - camera_x) * TILE
-	if not practice_mode and not checkpoint_reached and checkpoint_screen_x >= 0.0 and checkpoint_screen_x <= SCREEN_W:
-		draw_line(Vector2(checkpoint_screen_x, 150), Vector2(checkpoint_screen_x, floor_y + 8.0), ACCENT, 2.0)
-	var finish_screen_x := (float(course["finish"]) - camera_x) * TILE
-	if finish_screen_x >= 0.0 and finish_screen_x <= SCREEN_W:
-		draw_line(Vector2(finish_screen_x, 120), Vector2(finish_screen_x, floor_y + 8.0), fg, 3.0)
-	for col in range(max(0, start_col), min(course["solid"].size(), end_col)):
-		var screen_x := (float(col) - camera_x) * TILE
-		for platform in course["solid"][col]:
-			if platform.x < -50.0:
-				draw_rect(Rect2(screen_x, floor_y, TILE + 1, 9), fg)
-			else:
-				var top_y := floor_y - platform.y * TILE
-				var block_height := (platform.y - platform.x) * TILE
-				draw_rect(Rect2(screen_x, top_y, TILE + 1, block_height), fg)
-		for spike in course["spikes"][col]:
-			var spike_x := screen_x + TILE * 0.5
-			var low_y := floor_y - spike.x * TILE
-			var high_y := floor_y - spike.y * TILE
-			var tip_y := high_y if spike.z > 0.0 else low_y
-			var base_y := low_y if spike.z > 0.0 else high_y
-			var points := PackedVector2Array([Vector2(spike_x - 16, base_y), Vector2(spike_x, tip_y), Vector2(spike_x + 16, base_y)])
-			draw_colored_polygon(points, fg)
-			draw_polyline(PackedVector2Array([points[0], points[1], points[2]]), bg_color(fg), 1.0)
-
-	var player_y := floor_y - (runner.y + 0.5) * TILE
-	_draw_box(Vector2(PLAYER_SCREEN_X, player_y), TILE * 0.78, fg)
-	# 🟢 HOW IT WORKS: The antenna is a single thin stem and a small square tip, matching the original box design.
-	draw_line(Vector2(PLAYER_SCREEN_X, player_y - TILE * 0.38), Vector2(PLAYER_SCREEN_X + 5, player_y - TILE * 0.78), fg, 2.0)
-	draw_circle(Vector2(PLAYER_SCREEN_X + 5, player_y - TILE * 0.78), 3.0, fg)
-
+	if not use_3d_view:
+		var camera_x := runner.x - PLAYER_SCREEN_X / TILE
+		var start_col := int(floor(camera_x)) - 1
+		var end_col := int(ceil(camera_x + SCREEN_W / TILE)) + 1
+		var view_name := String(_current_section().get("view", "side"))
+		var floor_y := FLOOR_SCREEN_Y
+		# 🟢 HOW IT WORKS: Vita camera presets become restrained 2D framing changes first.
+		# The full 3D camera language remains a later GXM experiment.
+		match view_name:
+			"low":
+				floor_y = 388.0
+			"high":
+				floor_y = 420.0
+			"chase":
+				floor_y = 398.0
+			_:
+				floor_y = FLOOR_SCREEN_Y
+		if not steady_camera:
+			floor_y += sin(elapsed * 5.0) * 3.0
+		var checkpoint_screen_x := (checkpoint_x - camera_x) * TILE
+		if not practice_mode and not checkpoint_reached and checkpoint_screen_x >= 0.0 and checkpoint_screen_x <= SCREEN_W:
+			draw_line(Vector2(checkpoint_screen_x, 150), Vector2(checkpoint_screen_x, floor_y + 8.0), ACCENT, 2.0)
+		var finish_screen_x := (float(course["finish"]) - camera_x) * TILE
+		if finish_screen_x >= 0.0 and finish_screen_x <= SCREEN_W:
+			draw_line(Vector2(finish_screen_x, 120), Vector2(finish_screen_x, floor_y + 8.0), fg, 3.0)
+		for col in range(max(0, start_col), min(course["solid"].size(), end_col)):
+			var screen_x := (float(col) - camera_x) * TILE
+			for platform in course["solid"][col]:
+				if platform.x < -50.0:
+					draw_rect(Rect2(screen_x, floor_y, TILE + 1, 9), fg)
+				else:
+					var top_y := floor_y - platform.y * TILE
+					var block_height := (platform.y - platform.x) * TILE
+					draw_rect(Rect2(screen_x, top_y, TILE + 1, block_height), fg)
+			for spike in course["spikes"][col]:
+				var spike_x := screen_x + TILE * 0.5
+				var low_y := floor_y - spike.x * TILE
+				var high_y := floor_y - spike.y * TILE
+				var tip_y := high_y if spike.z > 0.0 else low_y
+				var base_y := low_y if spike.z > 0.0 else high_y
+				var points := PackedVector2Array([Vector2(spike_x - 16, base_y), Vector2(spike_x, tip_y), Vector2(spike_x + 16, base_y)])
+				draw_colored_polygon(points, fg)
+				draw_polyline(PackedVector2Array([points[0], points[1], points[2]]), bg_color(fg), 1.0)
+	
+		var player_y := floor_y - (runner.y + 0.5) * TILE
+		_draw_box(Vector2(PLAYER_SCREEN_X, player_y), TILE * 0.78, fg)
+		# 🟢 HOW IT WORKS: The antenna is a single thin stem and a small square tip, matching the original box design.
+		draw_line(Vector2(PLAYER_SCREEN_X, player_y - TILE * 0.38), Vector2(PLAYER_SCREEN_X + 5, player_y - TILE * 0.78), fg, 2.0)
+		draw_circle(Vector2(PLAYER_SCREEN_X + 5, player_y - TILE * 0.78), 3.0, fg)
+	
 	draw_string(ThemeDB.fallback_font, Vector2(32, 42), "SAME SPEED  /  " + String(section_name_at(runner.x)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, fg)
 	draw_string(ThemeDB.fallback_font, Vector2(32, 72), "10 BLOCKS PER SECOND", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, soft)
 	var percent := int(clamp(runner.x / max(course["finish"], 1.0), 0.0, 1.0) * 100.0)
