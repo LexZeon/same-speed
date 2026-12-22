@@ -112,6 +112,7 @@
       <button class="plain forge-tool" data-tool="spike">Spike</button>
       <button class="plain forge-tool" data-tool="pad">Jump pad</button>
       <button class="plain forge-tool" data-tool="erase">Erase</button>
+      <button class="plain forge-tool" data-tool="zone">Camera zone</button>
     </div>
     <p class="forge-help" id="forgeHelp">Floor: tap a floor tile to make a gap or restore it.</p>
     <div class="forge-board-wrap"><div id="forgeBoard" class="forge-board" role="group" aria-label="24-column level editor"></div></div>
@@ -119,8 +120,16 @@
       <button class="plain" id="forgeUndo">Undo</button><button class="plain" id="forgeRedo">Redo</button>
       <button class="plain" id="forgeClear">Clear</button><button class="solid" id="forgeSave">Save level</button>
       <button class="solid" id="forgePlay">▶ Playtest</button>
+      <button class="plain" id="forgeExport">Export .same</button>
+      <label class="plain forge-import-label" for="forgeImport">Import .same</label><input id="forgeImport" type="file" accept=".same,application/json" hidden>
       
     </div>
+    <section id="forgeZonePanel" class="forge-zone-panel" hidden aria-label="Selected camera zone">
+      <div><strong>Selected camera zone</strong><span id="zoneRange">Columns 1–3</span></div>
+      <label>Transition <select id="zoneTransition"><option value="smooth">Smooth blend</option><option value="cut">Instant cut</option></select></label>
+      <label>Blend time <input id="zoneDuration" type="range" min=".1" max="2" step=".1" value=".7"></label>
+      <button class="plain" id="zoneDelete">Delete zone</button>
+    </section>
     <section id="forgeCameraPanel" class="forge-camera" hidden aria-label="Camera experiment controls">
       <div class="forge-camera-head"><div><h3>Camera lab</h3><p>The game view updates live as you edit. Camera changes are temporary and do not affect level physics.</p></div><button class="plain" id="forgeCameraReset">Reset view</button></div>
       <div class="forge-camera-presets" aria-label="Camera presets">
