@@ -1,0 +1,74 @@
+name: Vita port — validate and export
+
+on:
+  push:
+    branches:
+      - port/godot-ps-vita
+    paths:
+      - "ports/ps-vita/godot/**"
+      - ".github/workflows/vita-port-build.yml"
+  pull_request:
+    branches:
+      - port/godot-ps-vita
+    paths:
+      - "ports/ps-vita/godot/**"
+      - ".github/workflows/vita-port-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-vita:
+    name: Import project and export VPK with Wolff's Godot 4 Vita v0.3
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out Same Speed
+        uses: actions/checkout@v4
+
+      - name: Download Wolff's matching Linux editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            "https://github.com/WolffsRoom/godot4-psvita/releases/download/v0.3/Godot4Vita-v0.3-Linux-x86_64.zip" \
+            --output /tmp/godot4vita.zip
+          echo "c414964643de8c5380b19909bca36ae270408e5147544b6881f99453a6404cd6  /tmp/godot4vita.zip" | sha256sum --check
+          mkdir -p /tmp/godot4vita
+          unzip -q /tmp/godot4vita.zip -d /tmp/godot4vita
+          find /tmp/godot4vita -maxdepth 3 -type f -print | sort | head -80
+
+      - name: Import and validate Godot project
+        shell: bash
+        run: |
+          set -euo pipefail
+          EDITOR="$(find /tmp/godot4vita -type f -name 'Godot4Vita*' -print -quit)"
+          if [ -z "$EDITOR" ]; then
+            echo "Could not locate Wolff's Godot4Vita editor in the release archive."
+            exit 1
+          fi
+          chmod +x "$EDITOR"
+          "$EDITOR" --headless --editor --path ports/ps-vita/godot --quit
+
+      - name: Export PS Vita VPK
+        shell: bash
+        run: |
+          set -euo pipefail
+          EDITOR="$(find /tmp/godot4vita -type f -name 'Godot4Vita*' -print -quit)"
+          chmod +x "$EDITOR"
+          mkdir -p ports/ps-vita/godot/build
+          "$EDITOR" --headless --path ports/ps-vita/godot \
+            --export-release "PS Vita" "$PWD/ports/ps-vita/godot/build/SameSpeedVita.vpk"
+          test -s ports/ps-vita/godot/build/SameSpeedVita.vpk
+          ls -lah ports/ps-vita/godot/build
+
+      - name: Upload VPK and separate game data
+        uses: actions/upload-artifact@v4
+        with:
+          name: Same-Speed-Vita-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            ports/ps-vita/godot/build/SameSpeedVita.vpk
+            ports/ps-vita/godot/build/samespeedvita/**
