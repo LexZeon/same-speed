@@ -13,4 +13,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - run: node test.js
+      - name: Check JavaScript syntax
+        run: for file in js/*.js test.js; do node --check "$file"; done
+      - name: Run simulation and cartridge tests
+        run: node test.js

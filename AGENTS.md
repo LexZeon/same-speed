@@ -4,7 +4,7 @@ Instructions for any AI helping with this project. If you are a person using a c
 
 ## What it is
 
-A black and white runner in the browser. The box moves at one constant speed. Each section of the level adds a camera or animation trick that makes it look faster. Live at https://lexzeon.github.io/same-speed/ and hosted on GitHub Pages from the `main` branch.
+A black and white runner in the browser. The box moves at one constant speed. Each section of the level adds a camera or animation trick that makes it look faster. Community Edition preview: https://wonka15.github.io/same-speed/. The original upstream game is at https://lexzeon.github.io/same-speed/. GitHub Pages publishes the fork's `main` branch.
 
 ## Rules that do not bend
 
@@ -27,8 +27,16 @@ A black and white runner in the browser. The box moves at one constant speed. Ea
 | `js/render.js` | WebGL2 engine: boxes, spikes, pen strokes and the blur pass |
 | `js/sound.js` | Music and effects, generated while playing |
 | `js/online.js` | Rooms, using PeerJS |
-| `js/game.js` | Main loop, controls, menus and the three modes |
+| `js/game.js` | Main loop, controls, menus, settings and the game modes |
+| `js/forge.js` | Forge editor, camera zones, local saves and cartridge import/export |
+| `js/cartridge.js` | Browser-independent validation for `.same` cartridges |
 | `test.js` | `node test.js` plays the level and prints how hard each section is |
+
+## Editing in Forge
+
+Forge edits a 24-column workspace. Camera zones use section-local columns in the editor; `js/sim.js` converts them to world coordinates when compiling a course. Camera zones affect only `js/stage.js` and must never change collision or movement rules.
+
+`.same` files are versioned JSON cartridges, not executable scripts. Keep validation in `js/cartridge.js` so it can be tested without a browser. Reject malformed layouts, out-of-range camera values, and overlapping zones before replacing the editor workspace. Import must not overwrite the browser save until the player chooses **Save level**.
 
 ## Editing the level
 
