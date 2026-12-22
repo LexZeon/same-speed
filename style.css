@@ -54,6 +54,12 @@ button { cursor: pointer; background: none; border: 0; border-radius: 0; }
 h1 { font-weight: 900; font-size: clamp(56px, 6.1vw, 82px); line-height: .84; letter-spacing: -.02em; font-stretch: var(--wide, 100%); margin-bottom: 18px; }
 h1 span { display: block; }
 .pick b { display: block; font-size: 25px; font-weight: 800; line-height: 1.15; }
+/* 🟢 HOW IT WORKS: Keep the checkpoint switch small and beside Start to finish, not mixed into global settings. */
+.solo-row { display: flex; align-items: stretch; border-bottom: var(--line); }
+.solo-row #solo { flex: 1; min-width: 0; border-bottom: 0; }
+.checkpoint-toggle { align-self: center; flex: none; margin: 0 14px 0 4px; padding: 5px 7px; border: 2px solid var(--ink); font-size: 10px; line-height: 1.1; font-weight: 900; letter-spacing: .02em; white-space: nowrap; }
+.checkpoint-toggle[aria-pressed="false"] { background: #eee; color: #555; }
+.checkpoint-toggle:hover, .checkpoint-toggle:focus-visible { background: var(--ink); color: var(--paper); }
 .pick:hover, .pick:focus-visible { background: var(--ink); color: var(--paper); outline: 0; }
 .pick:active b { font-stretch: 118%; }
 .opts, #inRoom, #noRoom { border-bottom: 0; }
