@@ -75,7 +75,7 @@ func _compile_course() -> void:
 		for local_x in range(width):
 			var world_col := world_x + local_x
 			var solids: Array[Vector2] = []
-			var spikes: Array[Vector2] = []
+			var spikes: Array[Vector3] = []
 			if clean_rows[floor_row].substr(local_x, 1) == "=":
 				solids.append(Vector2(-99.0, 0.0))
 			for height in range(floor_row):
@@ -83,9 +83,9 @@ func _compile_course() -> void:
 				if symbol == "#":
 					solids.append(Vector2(float(height), float(height + 1)))
 				elif symbol == "^":
-					spikes.append(Vector2(float(height), float(height + 1)))
+					spikes.append(Vector3(float(height), float(height + 1), 1.0))
 				elif symbol == "v":
-					spikes.append(Vector2(float(height) + 0.38, float(height) + 1.0))
+					spikes.append(Vector3(float(height) + 0.38, float(height) + 1.0, -1.0))
 				elif symbol == "*":
 					course["pads"].append(world_col)
 			course["solid"].append(solids)
@@ -385,9 +385,11 @@ func _draw_game(fg: Color, soft: Color, dark: bool) -> void:
 				draw_rect(Rect2(screen_x, top_y, TILE + 1, block_height), fg)
 		for spike in course["spikes"][col]:
 			var spike_x := screen_x + TILE * 0.5
-			var top := floor_y - spike.y * TILE
-			var bottom := floor_y - spike.x * TILE
-			var points := PackedVector2Array([Vector2(spike_x - 16, bottom), Vector2(spike_x, top), Vector2(spike_x + 16, bottom)])
+			var low_y := floor_y - spike.x * TILE
+			var high_y := floor_y - spike.y * TILE
+			var tip_y := high_y if spike.z > 0.0 else low_y
+			var base_y := low_y if spike.z > 0.0 else high_y
+			var points := PackedVector2Array([Vector2(spike_x - 16, base_y), Vector2(spike_x, tip_y), Vector2(spike_x + 16, base_y)])
 			draw_colored_polygon(points, fg)
 			draw_polyline(PackedVector2Array([points[0], points[1], points[2]]), bg_color(fg), 1.0)
 
