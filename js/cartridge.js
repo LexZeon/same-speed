@@ -51,7 +51,11 @@ function parseCartridge(source, width = 24) {
     roll: [-45, 45]
   };
   const zones = incoming.cameraZones ?? [];
-  if (!Array.isArray(zones) || zones.length > width) {
+  if (
+    !Array.isArray(zones) ||
+    zones.length > width ||
+    zones.some(zone => !zone || typeof zone !== 'object' || Array.isArray(zone))
+  ) {
     throw new Error('Invalid camera-zone list.');
   }
 
