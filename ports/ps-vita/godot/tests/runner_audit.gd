@@ -132,7 +132,11 @@ func _audit_gap_fall() -> bool:
 	var runner = RunnerScript.new()
 	runner.reset()
 	var course := _flat_course()
+	# A one-tile gap is intentionally crossable at the runner speed.
+	# Use the three-tile gap width present in the real course data.
 	course["solid"][1] = []
+	course["solid"][2] = []
+	course["solid"][3] = []
 	for _step in range(100):
 		runner.step(course, false, false)
 		if runner.dead:
