@@ -1,5 +1,6 @@
-// Run with: node test.js
-// Proves that the level can be finished, and shows how hard each section is.
+// 🟢 HOW IT WORKS: Run with `node test.js` to check simulation fairness and cartridge safety.
+// 🟣 BEGINNER TIP: If a test fails, read its assertion message before changing gameplay code.
+// 🔴 DEBUG: These tests protect fixed-step movement, camera-zone coordinates, and imported data.
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const code = ['level', 'sim', 'cartridge'].map(f => fs.readFileSync(path.join(__dirname, `js/${f}.js`), 'utf8')).join('\n');
 const { LEVEL, VIEWS, compileLevel, Cube, Bot, PER_BLOCK, SPEED, parseCartridge } =
@@ -8,7 +9,7 @@ const { LEVEL, VIEWS, compileLevel, Cube, Bot, PER_BLOCK, SPEED, parseCartridge 
 const course = compileLevel(LEVEL), bot = new Bot(course), ms = 1000 / 120;
 for (const s of LEVEL) assert(!s.view || VIEWS[s.view], `${s.name}: there is no view called ${s.view}`);
 
-// 0. Camera zones are converted from section columns to world coordinates.
+// 🟢 HOW IT WORKS: Camera zones use local editor columns, then compile into world coordinates.
 const zoneCourse = compileLevel([
   { name: 'Before zone', map: ['    ', '===='] },
   { name: 'Zone section', cameraZones: [{ id: 'test-zone', start: 1, end: 3 }], map: ['    ', '===='] }
@@ -17,7 +18,7 @@ assert.strictEqual(zoneCourse.cameraZones.length, 1);
 assert.strictEqual(zoneCourse.cameraZones[0].start, 5);
 assert.strictEqual(zoneCourse.cameraZones[0].end, 7);
 
-// 0b. Imported cartridges must have a valid version, layout, and safe camera values.
+// 🔴 DEBUG: Reject unsupported versions, malformed layouts, and unsafe camera values before Forge uses them.
 const sampleCartridge = {
   format: 'same-speed-cartridge',
   version: 1,
@@ -46,7 +47,7 @@ const overlappingZones = JSON.parse(JSON.stringify(sampleCartridge));
 overlappingZones.map.cameraZones.push({ ...overlappingZones.map.cameraZones[0], id: 'overlap', start: 4, end: 7 });
 assert.throws(() => parseCartridge(overlappingZones), /overlap/);
 
-// 1. The bot finishes, twice the same way, at constant speed.
+// 🟢 HOW IT WORKS: The bot must finish twice with the exact same jumps at constant speed.
 const play = () => {
   const cube = new Cube(course), jumps = [];
   while (!cube.dead && !cube.done) {
@@ -61,10 +62,10 @@ assert(a.cube.done, `The level cannot be finished. The bot crashes at block ${a.
 assert.deepStrictEqual(a.jumps, b.jumps);
 assert.strictEqual(a.cube.n / PER_BLOCK, course.finish);
 
-// 2. Doing nothing, and holding the button all the way, must both fail.
+// 🔴 DEBUG: Both extreme inputs must fail; otherwise the level may no longer require timing.
 for (const hold of [false, true]) { const c = new Cube(course); while (!c.dead && !c.done) c.step(hold, false); assert(c.dead, `hold=${hold} finishes the level`); }
 
-// 3. A person is not exact. Play each section 400 times with presses that miss by about 25 and 45 ms.
+// 🟢 HOW IT WORKS: Simulate imperfect timing to estimate how forgiving each section is.
 let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const gauss = () => Math.sqrt(-2 * Math.log(rnd())) * Math.cos(2 * Math.PI * rnd());
 const survive = (s, error) => {
