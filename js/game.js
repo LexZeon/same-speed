@@ -44,7 +44,10 @@ function home() { room?.close(); room = null; course = compileLevel(LEVEL); bot 
 function pause() {
   if (mode === 'demo' || state === 'over') return;
   if (mode === 'online') return home();
-  if (state === 'paused') { state = count > 0 && mode !== 'solo' ? 'count' : 'run'; $('card').hidden = true; return; }
+  if (state === 'paused') {
+    Sound.wake(); // 🟢 HOW IT WORKS: Resume audio from this user click if the browser suspended it in the background.
+    state = count > 0 && mode !== 'solo' ? 'count' : 'run'; $('card').hidden = true; return;
+  }
   state = 'paused'; Sound.stop();
   card('Paused', [], [['Keep going', pause], ['Start over', () => begin(mode, runners.map(r => r.slot))], ['Menu', home]]);
 }
