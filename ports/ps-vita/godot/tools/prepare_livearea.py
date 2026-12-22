@@ -14,9 +14,20 @@ original = Image.open(SOURCE).convert("RGB")
 OUTPUT.mkdir(parents=True, exist_ok=True)
 
 # 🟢 HOW IT WORKS: The Vita exporter requires exact-size opaque indexed PNGs.
-# 🟣 BEGINNER TIP: All three LiveArea images are crops of the same approved cover.
-for filename, size in (("icon0.png", (128, 128)), ("bg0.png", (840, 500)), ("startup.png", (280, 158))):
-    image = ImageOps.fit(original, size, method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+# 🟣 BEGINNER TIP: Keep the complete cover visible on wide LiveArea panels.
+def contain_on_black(image: Image.Image, size: tuple[int, int]) -> Image.Image:
+    fitted = ImageOps.contain(image, size, method=Image.Resampling.LANCZOS)
+    canvas = Image.new("RGB", size, (0, 0, 0))
+    offset = ((size[0] - fitted.width) // 2, (size[1] - fitted.height) // 2)
+    canvas.paste(fitted, offset)
+    return canvas
+
+icon = ImageOps.fit(original, (128, 128), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+for filename, image in (
+    ("icon0.png", icon),
+    ("bg0.png", contain_on_black(original, (840, 500))),
+    ("startup.png", contain_on_black(original, (280, 158))),
+):
     palette = image.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG)
     palette.save(OUTPUT / filename, format="PNG", optimize=True)
-    print(f"Prepared {filename}: {size[0]}x{size[1]}, indexed PNG")
+    print(f"Prepared {filename}: {image.width}x{image.height}, indexed PNG")
