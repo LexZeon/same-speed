@@ -176,6 +176,8 @@ func _input(event: InputEvent) -> void:
 		if event.pressed and not event.echo:
 			if event.keycode == KEY_ESCAPE:
 				_back()
+			elif mode == "paused" and (event.keycode == KEY_P or event.keycode == KEY_ENTER or event.keycode == KEY_SPACE):
+				_pause()
 			elif mode == "menu" or mode == "settings":
 				if mode == "menu" and menu_index == 1 and event.keycode == KEY_LEFT:
 					practice_section_index = posmod(practice_section_index - 1, course["sections"].size())
@@ -211,11 +213,13 @@ func _input(event: InputEvent) -> void:
 				if mode == "run":
 					jump_pressed = true
 					jump_held = true
+				elif mode == "paused":
+					_pause()
 				else:
 					_select_menu()
 			elif event.button_index == JOY_BUTTON_B:
 				_back()
-			elif event.button_index == JOY_BUTTON_START and mode == "run":
+			elif event.button_index == JOY_BUTTON_START and (mode == "run" or mode == "paused"):
 				_pause()
 		elif event.button_index == JOY_BUTTON_A:
 			jump_held = false
@@ -225,6 +229,8 @@ func _input(event: InputEvent) -> void:
 			if mode == "run":
 				jump_pressed = true
 				jump_held = true
+			elif mode == "paused":
+				_pause()
 			elif mode == "menu":
 				var tap_y := event.position.y
 				if tap_y > 280.0 and tap_y < 480.0:
@@ -375,7 +381,8 @@ func _draw_game(fg: Color, soft: Color, dark: bool) -> void:
 				draw_rect(Rect2(screen_x, floor_y, TILE + 1, 9), fg)
 			else:
 				var top_y := floor_y - platform.y * TILE
-				draw_rect(Rect2(screen_x, top_y, TILE + 1, platform.y - platform.x), fg)
+				var block_height := (platform.y - platform.x) * TILE
+				draw_rect(Rect2(screen_x, top_y, TILE + 1, block_height), fg)
 		for spike in course["spikes"][col]:
 			var spike_x := screen_x + TILE * 0.5
 			var top := floor_y - spike.y * TILE
