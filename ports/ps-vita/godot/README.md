@@ -19,7 +19,8 @@ Open this folder in Wolff's Godot 4 Vita editor (v0.3 / Godot 4.8-dev7). The pro
 - Spikes, blocks, floor gaps, jump pads, restart, finish, and midpoint checkpoint groundwork.
 - Main menu, Start to Finish, Practice, and comfort/performance settings.
 - Keyboard, controller, and touch input paths.
-- Procedural monochrome box art and single antenna; no external asset dependencies.
+- Experimental low-poly 3D course/player scene with a one-antenna box runner; toggle it in Settings. The 2D renderer remains the safe fallback.
+- Rear touch is not wired yet: Wolff v0.3 currently exposes front-touch events only to Godot. A native engine input extension is required before the rear panel can be read reliably.
 
 ## Controls
 
@@ -29,6 +30,8 @@ Open this folder in Wolff's Godot 4 Vita editor (v0.3 / Godot 4.8-dev7). The pro
 | Confirm / jump | Cross | Enter / Space |
 | Back / pause | Circle / START | Escape / P |
 | Hold jump | Hold Cross | Hold Space / Up / W |
+| Experimental 3D view | Settings → 3D View | Same toggle |
+| Rear touch panel | Not exposed by current runtime | Not available in editor |
 
 ## Remote build from a phone
 
