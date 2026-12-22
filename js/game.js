@@ -234,7 +234,7 @@ addEventListener('blur', letGo); document.addEventListener('visibilitychange', (
 
 // ---- menu
 
-function show(part) { $('home').hidden = part !== 'home'; $('lobby').hidden = part !== 'lobby'; $('forge').hidden = part !== 'forge'; $('noRoom').hidden = false; $('inRoom').hidden = true; $('netNote').textContent = ''; }
+function show(part) { $('home').hidden = part !== 'home'; $('lobby').hidden = part !== 'lobby'; $('forge').hidden = part !== 'forge'; $('dlc').hidden = part !== 'dlc'; $('noRoom').hidden = false; $('inRoom').hidden = true; $('netNote').textContent = ''; }
 saved.calm ??= matchMedia('(prefers-reduced-motion: reduce)').matches; saved.sound ??= true;
 $('from').append(...course.sections.slice(0, -1).map((s, i) => new Option(`${i + 1}. ${s.name}`, i)));
 const options = () => {
@@ -252,6 +252,8 @@ $('solo').onclick = () => { Sound.wake(); begin('solo'); };
 $('local').onclick = () => { Sound.wake(); begin('local', [0, 1]); };
 $('online').onclick = () => { Sound.wake(); show('lobby'); };
 $('openForge').onclick = () => { Sound.stop(); show('forge'); };
+$('openDlc').onclick = () => { Sound.stop(); show('dlc'); };
+$('dlcBack').onclick = () => show('home');
 $('pause').onclick = pause; $('back').onclick = () => { room?.close(); room = null; history.replaceState(null, '', location.pathname); show('home'); };
 $('create').onclick = () => openRoom();
 $('joinForm').onsubmit = e => { e.preventDefault(); Sound.wake(); const c = $('code').value.trim().toUpperCase(); if (/^[A-Z]{4}$/.test(c)) openRoom(c); else $('netNote').textContent = 'A room code is four letters.'; };
