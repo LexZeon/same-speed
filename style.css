@@ -124,3 +124,7 @@ kbd { font: inherit; font-weight: 700; border: 2px solid var(--ink); padding: 0 
 .forge-camera-sliders input { width: 100%; min-width: 0; accent-color: var(--ink); }
 .forge-camera-sliders output { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) { .forge-camera-head { flex-direction: column; } .forge-camera-sliders { grid-template-columns: 1fr; } }
+
+
+/* 🟢 HOW IT WORKS: This tag identifies the game canvas as the live Forge preview. */
+#forgePreviewTag { position: absolute; z-index: 3; top: 12px; left: 12px; padding: 6px 10px; background: #fff; color: #000; border: 2px solid #000; font-size: 11px; font-weight: 900; letter-spacing: .08em; pointer-events: none; }
