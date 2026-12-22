@@ -190,8 +190,15 @@ function draw(dt) {
   const each = Math.floor(h / mine.length);
   mine.forEach((r, i) => {
     r.eye.update(dt, r, course, w / each, saved.calm, mode === 'demo' ? .12 : 0);
-    drawStage(R, course, r.eye, r, runners, [0, h - each * (i + 1), w, each], runners.wide, time);
-    const p = panes[i], [trick, note] = p.children, name = r.eye.section.name;
+    // 🟢 HOW IT WORKS: Player 1 is at the bottom; Player 2 sees the same race from the opposite side.
+    // 🟣 BEGINNER TIP: The 180° camera roll changes only the picture, never the shared race or physics.
+    const opposite = mode === 'local' && i === 1;
+    const view = opposite ? { ...r.eye, roll: r.eye.roll + Math.PI } : r.eye;
+    const y = mode === 'local' ? each * (1 - i) : h - each * (i + 1);
+    drawStage(R, course, view, r, runners, [0, y, w, each], runners.wide, time);
+    const p = mode === 'local' ? panes[1 - i] : panes[i];
+    p.classList.toggle('opposite', opposite);
+    const [trick, note] = p.children, name = r.eye.section.name;
     if (trick.textContent !== name) { trick.textContent = name; trick.classList.remove('new'); void trick.offsetWidth; trick.classList.add('new'); }
     p.classList.toggle('dark', !!r.eye.dark);
     const text = mode === 'local' ? (i ? '↑ or tap this half' : 'W or tap this half') : mode === 'demo' ? (saved.best ? `Your best: ${saved.best}%` : '') : `Speed: ${SPEED} blocks a second`;
@@ -225,7 +232,9 @@ addEventListener('keyup', e => { if (held.has(e.code)) { up(held.get(e.code)); h
 $('view').addEventListener('pointerdown', e => {
   if (mode === 'demo' || held.has(e.pointerId) || e.button > 0) return;
   e.preventDefault();
-  const i = mode === 'local' && e.offsetY > $('view').clientHeight / 2 ? 1 : 0; held.set(e.pointerId, i); down(i);
+  // 🟢 HOW IT WORKS: The upper half belongs to Player 2; the lower half belongs to Player 1.
+  const i = mode === 'local' ? (e.offsetY < $('view').clientHeight / 2 ? 1 : 0) : 0;
+  held.set(e.pointerId, i); down(i);
 });
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => { if (held.has(e.pointerId)) { up(held.get(e.pointerId)); held.delete(e.pointerId); } });
 $('view').addEventListener('contextmenu', e => e.preventDefault());
