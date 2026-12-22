@@ -347,7 +347,27 @@ func _draw_game(fg: Color, soft: Color, dark: bool) -> void:
 	var camera_x := runner.x - PLAYER_SCREEN_X / TILE
 	var start_col := int(floor(camera_x)) - 1
 	var end_col := int(ceil(camera_x + SCREEN_W / TILE)) + 1
+	var view_name := String(_current_section().get("view", "side"))
 	var floor_y := FLOOR_SCREEN_Y
+	# 🟢 HOW IT WORKS: Vita camera presets become restrained 2D framing changes first.
+	# The full 3D camera language remains a later GXM experiment.
+	match view_name:
+		"low":
+			floor_y = 388.0
+		"high":
+			floor_y = 420.0
+		"chase":
+			floor_y = 398.0
+		_:
+			floor_y = FLOOR_SCREEN_Y
+	if not steady_camera:
+		floor_y += sin(elapsed * 5.0) * 3.0
+	var checkpoint_screen_x := (checkpoint_x - camera_x) * TILE
+	if not practice_mode and not checkpoint_reached and checkpoint_screen_x >= 0.0 and checkpoint_screen_x <= SCREEN_W:
+		draw_line(Vector2(checkpoint_screen_x, 150), Vector2(checkpoint_screen_x, floor_y + 8.0), ACCENT, 2.0)
+	var finish_screen_x := (float(course["finish"]) - camera_x) * TILE
+	if finish_screen_x >= 0.0 and finish_screen_x <= SCREEN_W:
+		draw_line(Vector2(finish_screen_x, 120), Vector2(finish_screen_x, floor_y + 8.0), fg, 3.0)
 	for col in range(max(0, start_col), min(course["solid"].size(), end_col)):
 		var screen_x := (float(col) - camera_x) * TILE
 		for platform in course["solid"][col]:
