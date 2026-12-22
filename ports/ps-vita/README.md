@@ -48,9 +48,11 @@ Preserve the browser edition's core rule: the player speed stays constant; visua
 
 ## Export and device testing
 
-Wolff's v0.3 workflow exports a VPK from the custom editor. With Separate Folder enabled, copy the generated data folder to `ux0:data/` as described in the release instructions. A Vita requires the homebrew environment and kubridge; CapUnlocker is optional unless the export preset requires it.
+The fork includes a [GitHub Actions build workflow](../../.github/workflows/vita-port-build.yml). It downloads Wolff's v0.3 Linux editor, checks the published SHA-256, imports the Godot project, and attempts to export the VPK and separate data folder. This means we can do source work and remote builds while you're using your phone.
 
-Do not publish a VPK or claim hardware compatibility until it has been installed and tested on a physical Vita. Record the editor version, runtime template, Vita model, firmware/homebrew setup, frame rate, and any issues.
+With Separate Folder enabled, copy the generated data folder to `ux0:data/` as described in Wolff's release instructions. A Vita requires the compatible homebrew environment and kubridge; CapUnlocker is optional unless the export preset requires it.
+
+A successful cloud export is only a packaging check. Do not call the port hardware-compatible until the VPK has been installed and tested on a physical Vita. Record the editor version, runtime template, Vita model, firmware/homebrew setup, frame rate, and any issues.
 
 ## Attribution and licensing
 
