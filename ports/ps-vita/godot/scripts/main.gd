@@ -309,7 +309,7 @@ func _draw() -> void:
 	var bg := INK if dark else PAPER
 	var fg := PAPER if dark else INK
 	var soft := Color(0.34, 0.35, 0.36) if dark else Color(0.68, 0.69, 0.67)
-	if not use_3d_view:
+	if not use_3d_view or mode == "menu" or mode == "settings":
 		draw_rect(Rect2(Vector2.ZERO, Vector2(SCREEN_W, SCREEN_H)), bg)
 	if mode == "menu":
 		_draw_menu(fg, soft)
