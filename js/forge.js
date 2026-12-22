@@ -33,7 +33,7 @@
   // 🟢 HOW IT WORKS: Store a snapshot before each edit so Undo can restore the previous layout.
   const snapshot = () => JSON.stringify(map);
   const remember = () => { undo.push(snapshot()); if (undo.length > 60) undo.shift(); redo = []; };
-  const restore = value => { map = JSON.parse(value); draw(); };
+  const restore = value => { map = JSON.parse(value); draw(); refreshPreview(); };
   const setTool = next => {
     tool = next;
     document.querySelectorAll('.forge-tool').forEach(b => {
@@ -63,7 +63,7 @@
       if (row === 1) { map.blocks = map.blocks.filter(n => n !== x); map.pads = map.pads.filter(n => n !== x); }
       if (row === 0) map.spikes = map.spikes.filter(n => n !== x);
     } else return;
-    if (snapshot() !== before) { undo.push(before); if (undo.length > 60) undo.shift(); redo = []; draw(); }
+    if (snapshot() !== before) { undo.push(before); if (undo.length > 60) undo.shift(); redo = []; draw(); refreshPreview(); }
   }
 
   function draw() {
@@ -91,8 +91,27 @@
     return compileLevel([{ name: 'Forge test', view: 'side', dark: 0, look: {}, map: [top, middle, floor] }]);
   }
 
+  // 🟢 HOW IT WORKS: Rebuild the same live game scene whenever the editor map changes.
+  // 🟣 BEGINNER TIP: The preview uses the real game renderer and bot, but stays in demo mode so it cannot affect a real run.
+  function refreshPreview() {
+    if (!window.forgeActive) return;
+    try {
+      course = makeCourse();
+      bot = new Bot(course);
+      begin('demo');
+      $('forgeStatus').textContent = 'Live preview updated. Your level is running in the game view.';
+    } catch (error) {
+      $('forgeStatus').textContent = 'Preview update failed: ' + error.message;
+    }
+  }
+
   document.querySelectorAll('.forge-tool').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
-  $('forgeBack').onclick = () => { window.forgeCamera = null; show('home'); };
+  $('forgeBack').onclick = () => { window.forgeActive = false; window.forgeCamera = null; home(); };
+  $('openForge').addEventListener('click', () => {
+    window.forgeActive = true;
+    $('forgePreviewTag').hidden = false;
+    refreshPreview();
+  });
   $('forgeCameraToggle').onclick = () => showCamera(!cameraOpen);
   document.querySelectorAll('[data-camera-preset]').forEach(b => b.addEventListener('click', () => applyCamera(cameraPresets[b.dataset.cameraPreset])));
   cameraFields.forEach(key => {
@@ -102,13 +121,14 @@
   $('forgeCameraReset').onclick = () => applyCamera(cameraPresets.side);
   $('forgeUndo').onclick = () => { if (undo.length) { redo.push(snapshot()); restore(undo.pop()); } };
   $('forgeRedo').onclick = () => { if (redo.length) { undo.push(snapshot()); restore(redo.pop()); } };
-  $('forgeClear').onclick = () => { remember(); map = blank(); draw(); };
+  $('forgeClear').onclick = () => { remember(); map = blank(); draw(); refreshPreview(); };
   $('forgeSave').onclick = () => {
     try { localStorage.setItem('same-speed-forge', snapshot()); $('forgeStatus').textContent = 'Level saved on this device.'; }
     catch { $('forgeStatus').textContent = 'Could not save in this browser. You can still playtest this level.'; }
   };
   $('forgePlay').onclick = () => {
     try {
+      window.forgeActive = false; $('forgePreviewTag').hidden = true;
       window.forgeCamera = null;
       const testCourse = makeCourse();
       // Use the real course, runner and fixed-step game loop for the playtest.
