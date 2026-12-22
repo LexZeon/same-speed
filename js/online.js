@@ -1,4 +1,4 @@
-// 🟢 HOW IT WORKS: Players exchange race data directly. PeerJS and its public server help the browsers find each other,
+// 🟢 HOW IT WORKS: Players exchange race data directly. PeerJS helps browsers find each other.
 // 🟣 BEGINNER TIP: PeerJS is loaded only when someone creates or joins a room; keep solo play independent of networking.
 // 🔴 DEBUG: The host assigns player slots and relays messages. When a room fails, inspect connection events and slot membership first.
 
