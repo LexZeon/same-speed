@@ -1,0 +1,381 @@
+extends Node2D
+## Same Speed Vita — first native Godot implementation.
+## 🟢 HOW IT WORKS: A fixed 120 Hz simulation feeds a lightweight 2D GXM-friendly drawing pass.
+## 🟣 BEGINNER TIP: Start with the course data and runner script when changing gameplay.
+## 🔴 DEBUG: The render frame rate never changes movement speed.
+
+const CourseData = preload("res://scripts/course_data.gd")
+const RunnerScript = preload("res://scripts/runner.gd")
+
+const SCREEN_W := 960.0
+const SCREEN_H := 544.0
+const TILE := 42.0
+const PLAYER_SCREEN_X := 230.0
+const FLOOR_SCREEN_Y := 405.0
+const SPEED := 10.0
+
+var course: Dictionary = {}
+var runner = RunnerScript.new()
+var mode := "menu"
+var menu_items := ["START TO FINISH", "PRACTICE", "SETTINGS"]
+var menu_index := 0
+var settings_items := ["STEADY CAMERA: ON", "FPS COUNTER: OFF", "BACK"]
+var settings_index := 0
+var practice_mode := false
+var steady_camera := true
+var show_fps := false
+var jump_held := false
+var jump_pressed := false
+var accumulator := 0.0
+var elapsed := 0.0
+var attempt := 1
+var best_percent := 0
+var message_timer := 0.0
+var message := ""
+var section_index := 0
+var course_sections: Array = []
+var world_length := 0.0
+var checkpoint_x := 0.0
+var checkpoint_reached := false
+var paused_from := "run"
+var fps_value := 0
+var fps_clock := 0.0
+var fps_frames := 0
+
+const INK := Color(0.035, 0.035, 0.04)
+const PAPER := Color(0.91, 0.91, 0.88)
+const MID := Color(0.48, 0.49, 0.48)
+const ACCENT := Color(0.63, 0.95, 0.58)
+
+func _ready() -> void:
+	_compile_course()
+	_load_best()
+	set_process(true)
+	queue_redraw()
+
+func _compile_course() -> void:
+	course_sections = CourseData.get_sections()
+	course = {"solid": [], "spikes": [], "pads": [], "sections": [], "finish": 0.0}
+	var world_x := 0
+	for section in course_sections:
+		var rows: Array = section["map"]
+		var clean_rows: Array[String] = []
+		for row in rows:
+			clean_rows.append(String(row).replace("|", ""))
+		var width := clean_rows[0].length()
+		var floor_row := clean_rows.size() - 1
+		course["sections"].append({
+			"name": section["name"],
+			"start": world_x,
+			"end": world_x + width,
+			"view": section.get("view", "side"),
+			"dark": section.get("dark", false)
+		})
+		for local_x in range(width):
+			var world_col := world_x + local_x
+			var solids: Array[Vector2] = []
+			var spikes: Array[Vector2] = []
+			if clean_rows[floor_row].substr(local_x, 1) == "=":
+				solids.append(Vector2(-99.0, 0.0))
+			for height in range(floor_row):
+				var symbol := clean_rows[floor_row - 1 - height].substr(local_x, 1)
+				if symbol == "#":
+					solids.append(Vector2(float(height), float(height + 1)))
+				elif symbol == "^":
+					spikes.append(Vector2(float(height), float(height + 1)))
+				elif symbol == "v":
+					spikes.append(Vector2(float(height) + 0.38, float(height) + 1.0))
+				elif symbol == "*":
+					course["pads"].append(world_col)
+			course["solid"].append(solids)
+			course["spikes"].append(spikes)
+		world_x += width
+	world_length = float(world_x)
+	course["finish"] = world_length - 8.0
+	checkpoint_x = course["finish"] * 0.5
+	runner.reset()
+
+func _load_best() -> void:
+	var file := ConfigFile.new()
+	if file.load("user://same_speed_vita.cfg") == OK:
+		best_percent = int(file.get_value("progress", "best", 0))
+
+func _save_best() -> void:
+	var file := ConfigFile.new()
+	file.set_value("progress", "best", best_percent)
+	file.save("user://same_speed_vita.cfg")
+
+func _process(delta: float) -> void:
+	var safe_delta := min(delta, 0.1)
+	elapsed += safe_delta
+	fps_clock += delta
+	fps_frames += 1
+	if fps_clock >= 0.5:
+		fps_value = int(round(float(fps_frames) / fps_clock))
+		fps_clock = 0.0
+		fps_frames = 0
+
+	if mode == "run":
+		accumulator += safe_delta
+		while accumulator >= RunnerScript.FIXED_DT:
+			runner.step(course, jump_held, jump_pressed)
+			jump_pressed = false
+			accumulator -= RunnerScript.FIXED_DT
+			_handle_runner_event()
+	else:
+		accumulator = 0.0
+
+	if message_timer > 0.0:
+		message_timer -= safe_delta
+	queue_redraw()
+
+func _handle_runner_event() -> void:
+	if runner.last_event == "crash":
+		attempt += 1
+		var percent := int(clamp(runner.x / max(course["finish"], 1.0), 0.0, 1.0) * 100.0)
+		if percent > best_percent:
+			best_percent = percent
+			_save_best()
+		message = "CRASH  —  TRY %02d" % attempt
+		message_timer = 1.0
+		var restart_at := checkpoint_x if checkpoint_reached and not practice_mode else 0.0
+		runner.reset(restart_at)
+		jump_held = false
+	elif runner.last_event == "finish":
+		mode = "finished"
+		best_percent = 100
+		_save_best()
+		message = "FINISH"
+		message_timer = 2.0
+
+func _start_run(is_practice: bool) -> void:
+	practice_mode = is_practice
+	checkpoint_reached = false
+	attempt = 1
+	runner.reset()
+	mode = "run"
+	message = "PRACTICE MODE" if is_practice else "START TO FINISH"
+	message_timer = 1.2
+	jump_held = false
+	jump_pressed = false
+	accumulator = 0.0
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		if event.pressed and not event.echo:
+			if event.keycode == KEY_ESCAPE:
+				_back()
+			elif mode == "menu" or mode == "settings":
+				if event.keycode == KEY_UP:
+					_move_menu(-1)
+				elif event.keycode == KEY_DOWN:
+					_move_menu(1)
+				elif event.keycode == KEY_ENTER or event.keycode == KEY_SPACE:
+					_select_menu()
+			elif mode == "run":
+				if event.keycode == KEY_SPACE or event.keycode == KEY_UP or event.keycode == KEY_W:
+					jump_pressed = true
+					jump_held = true
+				elif event.keycode == KEY_P:
+					_pause()
+		elif not event.pressed:
+			if event.keycode == KEY_SPACE or event.keycode == KEY_UP or event.keycode == KEY_W:
+				jump_held = false
+
+	elif event is InputEventJoypadButton:
+		if event.pressed:
+			if event.button_index == JOY_BUTTON_DPAD_UP:
+				_move_menu(-1)
+			elif event.button_index == JOY_BUTTON_DPAD_DOWN:
+				_move_menu(1)
+			elif event.button_index == JOY_BUTTON_A:
+				if mode == "run":
+					jump_pressed = true
+					jump_held = true
+				else:
+					_select_menu()
+			elif event.button_index == JOY_BUTTON_B:
+				_back()
+			elif event.button_index == JOY_BUTTON_START and mode == "run":
+				_pause()
+		elif event.button_index == JOY_BUTTON_A:
+			jump_held = false
+
+	elif event is InputEventScreenTouch:
+		if event.pressed:
+			if mode == "run":
+				jump_pressed = true
+				jump_held = true
+			elif mode == "menu":
+				var tap_y := event.position.y
+				if tap_y > 280.0 and tap_y < 480.0:
+					menu_index = int(clamp(floor((tap_y - 290.0) / 62.0), 0.0, 2.0))
+					_select_menu()
+				elif tap_y < 220.0:
+					_start_run(false)
+			elif mode == "settings":
+				if event.position.y > 430.0:
+					mode = "menu"
+				else:
+					settings_index = 0 if event.position.y < 330.0 else 1
+					_select_menu()
+		else:
+			jump_held = false
+
+func _move_menu(direction: int) -> void:
+	if mode == "menu":
+		menu_index = posmod(menu_index + direction, menu_items.size())
+	elif mode == "settings":
+		settings_index = posmod(settings_index + direction, settings_items.size())
+	queue_redraw()
+
+func _select_menu() -> void:
+	if mode == "menu":
+		match menu_index:
+			0:
+				_start_run(false)
+			1:
+				_start_run(true)
+			2:
+				mode = "settings"
+	elif mode == "settings":
+		match settings_index:
+			0:
+				steady_camera = not steady_camera
+				settings_items[0] = "STEADY CAMERA: " + ("ON" if steady_camera else "OFF")
+			1:
+				show_fps = not show_fps
+				settings_items[1] = "FPS COUNTER: " + ("ON" if show_fps else "OFF")
+			2:
+				mode = "menu"
+	queue_redraw()
+
+func _pause() -> void:
+	if mode == "run":
+		paused_from = mode
+		mode = "paused"
+	elif mode == "paused":
+		mode = paused_from
+	queue_redraw()
+
+func _back() -> void:
+	if mode == "run":
+		_pause()
+	elif mode == "paused" or mode == "settings" or mode == "finished":
+		mode = "menu"
+	else:
+		mode = "menu"
+	jump_held = false
+	queue_redraw()
+
+func _current_section() -> Dictionary:
+	for section in course["sections"]:
+		if runner.x >= section["start"] and runner.x < section["end"]:
+			return section
+	return course["sections"].back()
+
+func _draw() -> void:
+	var section := _current_section()
+	var dark := bool(section.get("dark", false))
+	var bg := INK if dark else PAPER
+	var fg := PAPER if dark else INK
+	var soft := Color(0.34, 0.35, 0.36) if dark else Color(0.68, 0.69, 0.67)
+	draw_rect(Rect2(Vector2.ZERO, Vector2(SCREEN_W, SCREEN_H)), bg)
+	if mode == "menu":
+		_draw_menu(fg, soft)
+	elif mode == "settings":
+		_draw_settings(fg, soft)
+	else:
+		_draw_game(fg, soft, dark)
+		if mode == "paused":
+			_draw_overlay("PAUSED", "START / CROSS TO RESUME     CIRCLE TO MENU", fg, bg)
+		elif mode == "finished":
+			_draw_overlay("YOU MADE IT", "THE BOX NEVER SPEEDS UP.", fg, bg)
+
+func _draw_menu(fg: Color, soft: Color) -> void:
+	draw_string(ThemeDB.fallback_font, Vector2(58, 82), "SAME SPEED", HORIZONTAL_ALIGNMENT_LEFT, -1, 58, fg)
+	draw_string(ThemeDB.fallback_font, Vector2(62, 119), "PLAYSTATION VITA EDITION", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, soft)
+	draw_line(Vector2(60, 150), Vector2(900, 150), soft, 2.0)
+	_draw_box(Vector2(430, 205), 42.0, fg)
+	draw_string(ThemeDB.fallback_font, Vector2(62, 245), "EVERYTHING LOOKS FASTER.", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, fg)
+	draw_string(ThemeDB.fallback_font, Vector2(62, 278), "THE BOX NEVER SPEEDS UP.", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, fg)
+	for i in range(menu_items.size()):
+		var y := 342.0 + float(i) * 58.0
+		var selected := i == menu_index
+		if selected:
+			draw_rect(Rect2(60, y - 32, 420, 46), fg)
+		draw_string(ThemeDB.fallback_font, Vector2(82, y), menu_items[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 23, bg_color(fg) if selected else fg)
+	draw_string(ThemeDB.fallback_font, Vector2(62, 520), "D-PAD / LEFT STICK  SELECT     CROSS  CONFIRM", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, soft)
+	draw_string(ThemeDB.fallback_font, Vector2(730, 520), "BEST  %d%%" % best_percent, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, fg)
+
+func _draw_settings(fg: Color, soft: Color) -> void:
+	draw_string(ThemeDB.fallback_font, Vector2(60, 86), "SETTINGS", HORIZONTAL_ALIGNMENT_LEFT, -1, 44, fg)
+	draw_string(ThemeDB.fallback_font, Vector2(60, 125), "COMFORT AND PERFORMANCE", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, soft)
+	for i in range(settings_items.size()):
+		var y := 230.0 + float(i) * 72.0
+		var selected := i == settings_index
+		if selected:
+			draw_rect(Rect2(60, y - 34, 570, 50), fg)
+		draw_string(ThemeDB.fallback_font, Vector2(82, y), settings_items[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, bg_color(fg) if selected else fg)
+	draw_string(ThemeDB.fallback_font, Vector2(60, 510), "CIRCLE / ESC  BACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, soft)
+
+func _draw_game(fg: Color, soft: Color, dark: bool) -> void:
+	var camera_x := runner.x - PLAYER_SCREEN_X / TILE
+	var start_col := int(floor(camera_x)) - 1
+	var end_col := int(ceil(camera_x + SCREEN_W / TILE)) + 1
+	var floor_y := FLOOR_SCREEN_Y
+	draw_line(Vector2(0, floor_y), Vector2(SCREEN_W, floor_y), soft, 2.0)
+	for col in range(max(0, start_col), min(course["solid"].size(), end_col)):
+		var screen_x := (float(col) - camera_x) * TILE
+		for platform in course["solid"][col]:
+			if platform.x < -50.0:
+				draw_rect(Rect2(screen_x, floor_y, TILE + 1, 9), fg)
+			else:
+				var top_y := floor_y - platform.y * TILE
+				draw_rect(Rect2(screen_x, top_y, TILE + 1, platform.y - platform.x), fg)
+		for spike in course["spikes"][col]:
+			var spike_x := screen_x + TILE * 0.5
+			var top := floor_y - spike.y * TILE
+			var bottom := floor_y - spike.x * TILE
+			var points := PackedVector2Array([Vector2(spike_x - 16, bottom), Vector2(spike_x, top), Vector2(spike_x + 16, bottom)])
+			draw_colored_polygon(points, fg)
+			draw_polyline(PackedVector2Array([points[0], points[1], points[2]]), bg_color(fg), 1.0)
+
+	var player_y := floor_y - (runner.y + 0.5) * TILE
+	_draw_box(Vector2(PLAYER_SCREEN_X, player_y), TILE * 0.78, fg)
+	# 🟢 HOW IT WORKS: The antenna is a single thin stem and a small square tip, matching the original box design.
+	draw_line(Vector2(PLAYER_SCREEN_X, player_y - TILE * 0.38), Vector2(PLAYER_SCREEN_X + 5, player_y - TILE * 0.78), fg, 2.0)
+	draw_circle(Vector2(PLAYER_SCREEN_X + 5, player_y - TILE * 0.78), 3.0, fg)
+
+	draw_string(ThemeDB.fallback_font, Vector2(32, 42), "SAME SPEED  /  " + String(section_name_at(runner.x)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, fg)
+	draw_string(ThemeDB.fallback_font, Vector2(32, 72), "10 BLOCKS PER SECOND", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, soft)
+	var percent := int(clamp(runner.x / max(course["finish"], 1.0), 0.0, 1.0) * 100.0)
+	draw_rect(Rect2(680, 34, 240, 8), soft)
+	draw_rect(Rect2(680, 34, 240.0 * float(percent) / 100.0, 8), fg)
+	draw_string(ThemeDB.fallback_font, Vector2(680, 66), "%d%%   TRY %02d" % [percent, attempt], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, fg)
+	if show_fps:
+		draw_string(ThemeDB.fallback_font, Vector2(820, 505), "%d FPS" % fps_value, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, fg)
+	if message_timer > 0.0:
+		draw_string(ThemeDB.fallback_font, Vector2(360, 145), message, HORIZONTAL_ALIGNMENT_CENTER, -1, 24, ACCENT if dark else INK)
+	if mode == "run":
+		draw_string(ThemeDB.fallback_font, Vector2(32, 510), "CROSS / SPACE / TOUCH  JUMP     START / ESC  PAUSE", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, soft)
+
+func _draw_overlay(title: String, subtitle: String, fg: Color, bg: Color) -> void:
+	draw_rect(Rect2(190, 180, 580, 170), bg)
+	draw_rect(Rect2(190, 180, 580, 170), fg, false, 2.0)
+	draw_string(ThemeDB.fallback_font, Vector2(480, 245), title, HORIZONTAL_ALIGNMENT_CENTER, -1, 38, fg)
+	draw_string(ThemeDB.fallback_font, Vector2(480, 295), subtitle, HORIZONTAL_ALIGNMENT_CENTER, -1, 16, fg)
+
+func _draw_box(center: Vector2, size: float, color: Color) -> void:
+	var rect := Rect2(center - Vector2(size * 0.5, size * 0.5), Vector2(size, size))
+	draw_rect(rect, color, false, 3.0)
+	draw_line(rect.position + Vector2(5, 5), rect.position + Vector2(size - 5, size - 5), color, 1.0)
+
+func section_name_at(world_x: float) -> String:
+	for section in course["sections"]:
+		if world_x >= section["start"] and world_x < section["end"]:
+			return section["name"]
+	return "FINISH"
+
+func bg_color(color: Color) -> Color:
+	return INK if color == PAPER else PAPER
