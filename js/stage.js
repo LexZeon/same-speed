@@ -37,7 +37,10 @@ class Eye {
     for (const k of LOOKS) L[k] += ((section.look[k] || 0) - L[k]) * near01(5, dt);
     this.progress = clamp((me.px - section.start) / (section.end - section.start));
 
-    const v = this.view, yaw = v.yaw * RAD, pitch = v.pitch * RAD, c = Math.cos(yaw), s = Math.sin(yaw);
+    const v = this.view;
+    // 🟢 HOW IT WORKS: Forge can temporarily override camera values while the game keeps its normal level camera settings.
+    if (window.forgeCamera) Object.assign(v, window.forgeCamera);
+    const yaw = v.yaw * RAD, pitch = v.pitch * RAD, c = Math.cos(yaw), s = Math.sin(yaw);
     this.cos = c; this.sin = s; this.dark = section.dark; this.calm = calm;
     this.kick *= Math.exp(-dt * 3.2); this.shake *= Math.exp(-dt * 7);
     const fov = Math.min(112, v.fov + L.fov * (calm ? .35 : 1) * (16 * smooth(this.progress * 1.2) + 20 * this.kick)) * RAD;
