@@ -1,0 +1,61 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000000000000000000001 /* SameSpeedWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* SameSpeedWatchApp.swift */; };
+		A10000000000000000000002 /* GameModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* GameModel.swift */; };
+		A10000000000000000000003 /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* GameView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B10000000000000000000001 /* SameSpeedWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SameSpeedWatchApp.swift; sourceTree = "<group>"; };
+		B10000000000000000000002 /* GameModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameModel.swift; sourceTree = "<group>"; };
+		B10000000000000000000003 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
+		B10000000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10000000000000000000005 /* SameSpeedWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SameSpeedWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C10000000000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		D10000000000000000000001 = {isa = PBXGroup; children = (D10000000000000000000002 /* Sources */, B10000000000000000000005 /* Products */, ); sourceTree = "<group>"; };
+		D10000000000000000000002 /* Sources */ = {isa = PBXGroup; children = (B10000000000000000000001 /* SameSpeedWatchApp.swift */, B10000000000000000000002 /* GameModel.swift */, B10000000000000000000003 /* GameView.swift */, B10000000000000000000004 /* Info.plist */, ); path = .; sourceTree = "<group>"; };
+		B10000000000000000000005 /* Products */ = {isa = PBXGroup; children = (E10000000000000000000001 /* SameSpeedWatch.app */, ); name = Products; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F10000000000000000000001 /* SameSpeedWatch */ = {isa = PBXNativeTarget; buildConfigurationList = G10000000000000000000002 /* Build configuration list for PBXNativeTarget "SameSpeedWatch" */; buildPhases = (H10000000000000000000001 /* Sources */, C10000000000000000000001 /* Frameworks */, I10000000000000000000001 /* Resources */, ); buildRules = (); dependencies = (); name = SameSpeedWatch; productName = SameSpeedWatch; productReference = B10000000000000000000005 /* SameSpeedWatch.app */; productType = "com.apple.product-type.application.watchapp2"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		J10000000000000000000001 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; TargetAttributes = {F10000000000000000000001 = {CreatedOnToolsVersion = 16.0; }; }; }; buildConfigurationList = G10000000000000000000001 /* Build configuration list for PBXProject "SameSpeedWatch" */; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = D10000000000000000000001; productRefGroup = B10000000000000000000005 /* Products */; projectDirPath = ""; projectRoot = ""; targets = (F10000000000000000000001 /* SameSpeedWatch */, ); };
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		I10000000000000000000001 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		H10000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001 /* SameSpeedWatchApp.swift in Sources */, A10000000000000000000002 /* GameModel.swift in Sources */, A10000000000000000000003 /* GameView.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		K10000000000000000000001 /* Project Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; SDKROOT = watchos; SWIFT_VERSION = 5.0; }; name = Debug; };
+		K10000000000000000000002 /* Project Release */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; SDKROOT = watchos; SWIFT_VERSION = 5.0; }; name = Release; };
+		K10000000000000000000003 /* Target Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGNING_ALLOWED = NO; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.wonka15.samespeed.watch; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = watchos; SKIP_INSTALL = YES; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; WATCHOS_DEPLOYMENT_TARGET = 9.0; TARGETED_DEVICE_FAMILY = 4; }; name = Debug; };
+		K10000000000000000000004 /* Target Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGNING_ALLOWED = NO; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.wonka15.samespeed.watch; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = watchos; SKIP_INSTALL = YES; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; WATCHOS_DEPLOYMENT_TARGET = 9.0; TARGETED_DEVICE_FAMILY = 4; }; name = Release; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		G10000000000000000000001 /* Build configuration list for PBXProject "SameSpeedWatch" */ = {isa = XCConfigurationList; buildConfigurations = (K10000000000000000000001 /* Project Debug */, K10000000000000000000002 /* Project Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		G10000000000000000000002 /* Build configuration list for PBXNativeTarget "SameSpeedWatch" */ = {isa = XCConfigurationList; buildConfigurations = (K10000000000000000000003 /* Target Debug */, K10000000000000000000004 /* Target Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = J10000000000000000000001 /* Project object */;
+}
