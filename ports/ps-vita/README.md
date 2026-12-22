@@ -8,7 +8,7 @@ A dedicated PlayStation Vita adaptation of Same Speed, built with **Wolff's Godo
 
 ## Status
 
-**Project setup and first compatibility prototype.** Same Speed is not yet playable on Vita.
+**Native Godot project implementation has started.** The first 2D gameplay prototype is in source control; it has not yet been opened in Wolff's editor, exported, or tested on Vita hardware.
 
 ## Engine baseline
 
@@ -29,14 +29,13 @@ The v0.3 release provides portable editors for Windows, Linux, and macOS, with a
 
 Read Wolff's release notes and limitations before adding effects or relying on a feature.
 
-## First playable target
+## Current implementation
 
-A short, single-player test track:
-1. A box/player and a readable track.
-2. Constant-speed forward movement.
-3. Jump input from the Vita face button (confirm final mapping in the first input test).
-4. One obstacle, collision, restart, and finish state.
-5. A simple HUD and performance/debug readout.
+The source project is in [`godot/`](godot/README.md). It already contains the original 18 course section layouts, constant-speed movement, fixed-step jumping, basic collisions, floor gaps, jump pads, checkpoint/restart logic, a title menu, section-select practice, and simple camera framing. This is a 2D adaptation designed around the port's native GXM canvas; the original browser edition's 3D presentation and advanced visual effects are not ported yet.
+
+## Build target
+
+First complete and test the full single-player loop: menu → start/practice → all course sections → finish/retry. Then expand into camera/visual effects, settings persistence, audio, Forge, and multiplayer adaptations.
 
 Preserve the browser edition's core rule: the player speed stays constant; visual presentation must not fake a gameplay speed increase.
 
