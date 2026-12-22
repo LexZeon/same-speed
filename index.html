@@ -27,6 +27,7 @@
 
 <main id="stage">
   <canvas id="view" aria-label="The game"></canvas>
+  <div id="forgePreviewTag" hidden>LIVE FORGE PREVIEW</div>
   <div class="pane"><p class="trick"></p><p class="note"></p></div>
   <div class="pane"><p class="trick"></p><p class="note"></p></div>
   <p id="big" role="status"></p>
@@ -74,7 +75,7 @@
   </div>
   <section id="forge" hidden class="forge-panel">
     <div class="forge-head">
-      <div><p class="forge-kicker">SAME SPEED WORKSHOP</p><h2>Forge</h2><p>Build a course, then try it with the real game physics.</p></div>
+      <div><p class="forge-kicker">SAME SPEED WORKSHOP</p><h2>Forge</h2><p>Build a course and watch the game view update as you edit.</p></div>
       <button class="plain" id="forgeBack">Back</button>
     </div>
     <div class="forge-tools" aria-label="Building tools">
@@ -93,7 +94,7 @@
       <button class="plain" id="forgeCameraToggle" aria-expanded="false">Experiment with camera</button>
     </div>
     <section id="forgeCameraPanel" class="forge-camera" hidden aria-label="Camera experiment controls">
-      <div class="forge-camera-head"><div><h3>Camera lab</h3><p>Try different angles on the live game view. These changes are temporary and do not affect level physics.</p></div><button class="plain" id="forgeCameraReset">Reset view</button></div>
+      <div class="forge-camera-head"><div><h3>Camera lab</h3><p>The game view updates live as you edit. Camera changes are temporary and do not affect level physics.</p></div><button class="plain" id="forgeCameraReset">Reset view</button></div>
       <div class="forge-camera-presets" aria-label="Camera presets">
         <button class="plain" data-camera-preset="side">Side</button><button class="plain" data-camera-preset="chase">Chase</button><button class="plain" data-camera-preset="low">Low</button><button class="plain" data-camera-preset="high">High</button><button class="plain" data-camera-preset="front">Front</button>
       </div>
