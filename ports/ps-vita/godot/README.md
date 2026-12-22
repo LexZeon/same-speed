@@ -1,6 +1,6 @@
 # Same Speed Vita — Godot Project
 
-This folder contains the first playable native Godot implementation for Wolff's Godot 4 Vita port.
+This folder contains the first native Godot gameplay implementation for Wolff's Godot 4 Vita port. It is source code only so far; no VPK has been exported or hardware-tested.
 
 ## Open the project
 
