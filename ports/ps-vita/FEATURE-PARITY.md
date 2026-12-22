@@ -10,9 +10,10 @@ The Vita edition is a native adaptation, not a byte-for-byte copy of the browser
 | Jump buffering / coyote time | Preserve forgiving input timing | Basic jump implemented; tuning pending |
 | Spikes, blocks, gaps, jump pads | Native collision and drawing | Implemented in source; untested |
 | Midpoint checkpoint | Optional checkpoint for full run | Source logic exists; needs testing |
-| Camera zones / presets | Adapt as 2D framing first; explore GXM 3D later | Partial |
+| Camera zones / presets | Adapt as 2D framing first; experimental low-poly GXM 3D scene is toggleable | Experimental source; needs Vita profiling |
 | Stretch, smear, dust, motion effects | Replace with lightweight Vita-safe effects | Planned |
 | Steady camera / FPS setting | Handheld comfort and performance options | Basic menu toggles exist |
+| Rear touch panel | Optional rear-panel jump/control mapping | Blocked: Wolff v0.3 runtime exposes front touch only |
 | Generated music and sound effects | Native Godot audio using Vita audio driver | Planned |
 | Local two-player race | Explore split-screen/shared-device layout | Planned |
 | Online race | Investigate Vita networking and peer protocol separately | Not started |
