@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_watchos/flutter_watchos.dart';
@@ -51,7 +52,7 @@ class _GameScreenState extends State<GameScreen> {
     _crownSubscription = WatchCrown.instance.rotations.listen((rotation) {
       if (_state != RunState.running) return;
       setState(() {
-        _playerX = (_playerX + rotation.delta * 0.08).clamp(-0.92, 0.92);
+        _playerX = (_playerX + rotation.delta * 0.08).clamp(-0.92, 0.92).toDouble();
         _checkCollision();
       });
     });
@@ -69,7 +70,7 @@ class _GameScreenState extends State<GameScreen> {
     _gameTimer = Timer.periodic(const Duration(milliseconds: 33), (_) {
       if (!mounted || _state != RunState.running) return;
       setState(() {
-        _progress = (_progress + 0.0035).clamp(0.0, 1.0);
+        _progress = (_progress + 0.0035).clamp(0.0, 1.0).toDouble();
         _checkCollision();
         if (_progress >= 1 && _state == RunState.running) {
           _state = RunState.finished;
@@ -232,7 +233,7 @@ class TrackPainter extends CustomPainter {
       while (y < track.height) {
         canvas.drawLine(
           Offset(x, y),
-          Offset(x, (y + 5).clamp(0, track.height)),
+          Offset(x, (y + 5).clamp(0.0, track.height).toDouble()),
           lanePaint,
         );
         y += 10;
