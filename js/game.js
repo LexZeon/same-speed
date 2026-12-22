@@ -172,6 +172,8 @@ function openRoom(code) {
 
 // ---- drawing
 
+// 🟢 HOW IT WORKS: Read controller buttons once per frame, then react only when their state changes.
+ // This turns a held button into one continuous jump instead of many repeated jump presses.
 function pollControllers() {
   const pads = saved.controller && mode !== 'demo' && (state === 'run' || state === 'count') && navigator.getGamepads ? [...navigator.getGamepads()].filter(p => p && p.connected).sort((a, b) => a.index - b.index) : [];
   for (let slot = 0; slot < keys.length; slot++) {
@@ -181,6 +183,7 @@ function pollControllers() {
     if (pressed !== gamepadActive[slot]) { gamepadActive[slot] = pressed; if (pressed) down(slot); else up(slot); }
   }
 }
+// 🔴 DEBUG: Controller polling and the FPS display are presentation/input work. Only tick() advances gameplay.
 function frame(now) {
   requestAnimationFrame(frame);
   const real = Math.max(0, (now - last) / 1000), dt = Math.min(mode === 'online' ? 1 : .1, real); last = now;
@@ -260,10 +263,12 @@ addEventListener('blur', letGo); document.addEventListener('visibilitychange', (
 
 // ---- menu
 
+// 🟢 HOW IT WORKS: All menu panels share one menu shell; this keeps Home, Settings, Forge, DLC and Lobby mutually exclusive.
 function show(part) { $('home').hidden = part !== 'home'; $('settings').hidden = part !== 'settings'; $('lobby').hidden = part !== 'lobby'; $('forge').hidden = part !== 'forge'; $('dlc').hidden = part !== 'dlc'; $('noRoom').hidden = false; $('inRoom').hidden = true; $('netNote').textContent = ''; }
 saved.calm ??= matchMedia('(prefers-reduced-motion: reduce)').matches; saved.sound ??= true;
 saved.fps ??= false; saved.keyboard ??= true; saved.touch ??= true; saved.controller ??= false;
 $('from').append(...course.sections.slice(0, -1).map((s, i) => new Option(`${i + 1}. ${s.name}`, i)));
+// 🟢 HOW IT WORKS: One function updates the controls, applies sound, and saves every menu option.
 const options = () => {
   $('practice').checked = !!saved.practice; $('calm').checked = !!saved.calm; $('sound').checked = !!saved.sound;
   $('fps').checked = !!saved.fps; $('keyboard').checked = !!saved.keyboard; $('touch').checked = !!saved.touch; $('controller').checked = !!saved.controller;
