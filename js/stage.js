@@ -268,14 +268,12 @@ function drawRunner(R, course, eye, r, darkAt, time) {
         ox = x; oy = yy;
       }
 
-      // 🟢 HOW IT WORKS: Green voxel layers create the antenna's neon halo; the white core keeps it bright.
-      // 🟣 BEGINNER TIP: These RGB values affect only the antenna bulbs, not the runner or race physics.
+      // 🟢 HOW IT WORKS: A compact green voxel lamp with a white center gives the antenna its neon identity.
+      // 🟣 BEGINNER TIP: Keep the green shell small; oversized layers look like blocks instead of glowing lights.
       const green = [0.12, 1, 0.18];
-      const mint = [0.58, 1, 0.48];
-      R.add(BOX, ox, oy, z, glowSize * 2.5, glowSize * 2.5, glowSize * 2.5, 0, 0, 0, 0, 0, 1, green);
-      R.add(BOX, ox, oy, z, glowSize * 1.65, glowSize * 1.65, glowSize * 1.65, 0, 0, 0, 0, 0, 1, mint);
-      R.add(BOX, ox, oy, z, glowSize * 1.05, glowSize * 1.05, glowSize * 1.05, paper);
-      R.add(BOX, ox, oy, z, .105 + pulse * .035, .105 + pulse * .035, .105 + pulse * .035, paper, 0, ink, .025);
+      const greenSize = .22 + pulse * .035;
+      R.add(BOX, ox, oy, z, greenSize, greenSize, greenSize, 0, 0, 0, 0, 0, 1, green);
+      R.add(BOX, ox, oy, z, .105 + pulse * .012, .105 + pulse * .012, .105 + pulse * .012, paper, 0, ink, .018);
     }
   }
 }
