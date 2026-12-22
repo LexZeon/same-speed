@@ -194,7 +194,7 @@ function draw(dt) {
     // 🟣 BEGINNER TIP: The 180° camera roll changes only the picture, never the shared race or physics.
     const opposite = mode === 'local' && i === 1;
     const view = opposite ? { ...r.eye, roll: r.eye.roll + Math.PI } : r.eye;
-    const y = mode === 'local' ? each * (1 - i) : h - each * (i + 1);
+    const y = mode === 'local' ? each * i : h - each * (i + 1);
     drawStage(R, course, view, r, runners, [0, y, w, each], runners.wide, time);
     const p = mode === 'local' ? panes[1 - i] : panes[i];
     p.classList.toggle('opposite', opposite);
