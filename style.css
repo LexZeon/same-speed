@@ -149,3 +149,18 @@ kbd { font: inherit; font-weight: 700; border: 2px solid var(--ink); padding: 0 
   #forgeCameraToggle { white-space: normal; min-height: 46px; }
   #forgeBack { min-height: 46px; }
 }
+
+
+/* 🟢 HOW IT WORKS: Soft grayscale bands give each main-menu choice its own visual lane. */
+#title { background: #f5f5f5; }
+#home > .solo-row { background: #e7e7e7; }
+#home > #local { background: #f2f2f2; }
+#home > #online { background: #e5e5e5; }
+#home > #openForge { background: #d8d8d8; }
+#home > .opts { background: #f7f7f7; }
+/* 🟣 BEGINNER TIP: The hover state stays black-and-white so every menu item remains readable. */
+#home > .solo-row:hover, #home > .solo-row:focus-within { background: #e7e7e7; }
+#home > .solo-row #solo:hover, #home > .solo-row #solo:focus-visible,
+#home > #local:hover, #home > #local:focus-visible,
+#home > #online:hover, #home > #online:focus-visible,
+#home > #openForge:hover, #home > #openForge:focus-visible { background: var(--ink); color: var(--paper); }
