@@ -43,7 +43,7 @@ Open this folder with Wolff's matching editor and keep its `vita/` support folde
 
 | Action | Vita | Desktop test |
 | --- | --- | --- |
-| Navigate | D-pad | Arrow keys |
+| Navigate | D-pad / left stick | Arrow keys / left stick |
 | Confirm / jump | Cross | Enter / Space |
 | Back / pause | Circle / START | Escape / P |
 | Hold jump | Hold Cross | Hold Space / Up / W |
@@ -60,7 +60,7 @@ The gameplay audit covers course row widths/symbols/finish marker, constant spee
 
 A successful headless run or VPK export is **not** a physical Vita compatibility test. Controller mapping, front touch, GXM rendering, 3D performance, frame pacing, audio, and data-folder installation still require device validation.
 
-Latest audit/build: [GitHub Actions](https://github.com/Wonka15/same-speed/actions).
+Latest successful audit/build: [run #26](https://github.com/Wonka15/same-speed/actions/runs/51171351248). The VPK and separate data folder are available in [artifact 17596135985](https://github.com/Wonka15/same-speed/actions/runs/51171351248/artifacts/17596135985).
 
 ## Important limitations
 
