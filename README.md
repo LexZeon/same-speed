@@ -61,7 +61,13 @@ Online rooms use [PeerJS](https://peerjs.com) and its public PeerJS server to in
 
 ## Development
 
-### Project map
+### Forge
+
+The **Forge** button opens a beginner-friendly level-building sandbox. Place and erase floor gaps, blocks, spikes, and jump pads on a 24-column grid. Undo and redo edits, save the layout in the current browser, and playtest it with the same physics and rendering loop as the main game.
+
+Forge is an early editor: levels are currently saved locally in the browser, and sharing/exporting levels is not implemented yet.
+
+## Project map
 
 | Path | Purpose |
 | --- | --- |
