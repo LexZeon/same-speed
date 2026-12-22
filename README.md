@@ -25,7 +25,7 @@ If the camera makes you feel sick, turn on Steady camera in the menu.
 ## Credits
 
 - **[Wonka](https://github.com/Wonka15)**: the idea and the prompt
-- **[LexZeon](https://github.com/LexZeon)**: ran the AI and keeps the game up
+- **[LexZeon](https://github.com/LexZeon)**: ran the AI and hosts the game
 - **Claude**, by Anthropic: built it
 - **[Daniel Davis](https://lnkd.in/p/gDd-nuut)**: the post about making things feel fast without changing their speed, which this level walks through. Not involved in this project
 - **Rika**, the Discord bot: kept asking which mode to build first

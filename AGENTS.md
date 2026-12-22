@@ -61,6 +61,15 @@ A black and white runner in the browser. The box moves at one constant speed. Ea
 - More levels. `LEVEL` is one list today. A second one needs a picker in the menu.
 - Racing your own best run, using the same drawing as online rivals.
 
+## Keeping it running
+
+The game needs no regular upkeep. It stays online as long as the repository and its Pages setting do.
+
+- Any collaborator can merge a pull request. Merging to `main` puts it live in about a minute. There is no need to wait for LexZeon.
+- To undo a bad change, open the merged pull request and press Revert.
+- Only the account that owns the repository can invite people or transfer it. A transfer changes the site's address, and the old one does not redirect.
+- If online rooms stop working, check PeerJS first: `js/online.js` loads it and uses its free public server. The other two modes do not need it.
+
 ## Before you open a pull request
 
 - `node test.js` ends with `ok`. GitHub runs it too.
