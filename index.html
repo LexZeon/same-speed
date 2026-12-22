@@ -90,7 +90,23 @@
       <button class="plain" id="forgeUndo">Undo</button><button class="plain" id="forgeRedo">Redo</button>
       <button class="plain" id="forgeClear">Clear</button><button class="solid" id="forgeSave">Save level</button>
       <button class="solid" id="forgePlay">▶ Playtest</button>
+      <button class="plain" id="forgeCameraToggle" aria-expanded="false">Experiment with camera</button>
     </div>
+    <section id="forgeCameraPanel" class="forge-camera" hidden aria-label="Camera experiment controls">
+      <div class="forge-camera-head"><div><h3>Camera lab</h3><p>Try different angles on the live game view. These changes are temporary and do not affect level physics.</p></div><button class="plain" id="forgeCameraReset">Reset view</button></div>
+      <div class="forge-camera-presets" aria-label="Camera presets">
+        <button class="plain" data-camera-preset="side">Side</button><button class="plain" data-camera-preset="chase">Chase</button><button class="plain" data-camera-preset="low">Low</button><button class="plain" data-camera-preset="high">High</button><button class="plain" data-camera-preset="front">Front</button>
+      </div>
+      <div class="forge-camera-sliders">
+        <label>Yaw <input id="cameraYaw" type="range" min="-180" max="270" step="1" value="0"><output id="cameraYawValue">0°</output></label>
+        <label>Pitch <input id="cameraPitch" type="range" min="0" max="85" step="1" value="2"><output id="cameraPitchValue">2°</output></label>
+        <label>Field of view <input id="cameraFov" type="range" min="18" max="112" step="1" value="18"><output id="cameraFovValue">18°</output></label>
+        <label>Camera height <input id="cameraUp" type="range" min="-1" max="5" step=".1" value="1.7"><output id="cameraUpValue">1.7</output></label>
+        <label>Look ahead <input id="cameraLead" type="range" min="-5" max="10" step=".1" value="0"><output id="cameraLeadValue">0</output></label>
+        <label>Roll <input id="cameraRoll" type="range" min="-45" max="45" step="1" value="0"><output id="cameraRollValue">0°</output></label>
+      </div>
+      <p class="forge-tip">Tip: yaw 0° is side-on, 90° is behind the box, and 180° is the opposite side. Try small changes first.</p>
+    </section>
     <p class="forge-status" id="forgeStatus" role="status">Your changes are saved in this browser when you press Save level.</p>
     <p class="forge-tip">Beginner tip: the bottom row is the running surface. Add blocks and hazards above it. Playtest often!</p>
   </section>
