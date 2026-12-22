@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const code = ['level', 'sim', 'cartridge'].map(f => fs.readFileSync(path.join(__dirname, `js/${f}.js`), 'utf8')).join('\n');
 const { LEVEL, VIEWS, compileLevel, Cube, Bot, PER_BLOCK, SPEED, parseCartridge } =
-  vm.runInNewContext(code + '\n;({ LEVEL, VIEWS, compileLevel, Cube, Bot, PER_BLOCK, SPEED })', { console });
+  vm.runInNewContext(code + '\n;({ LEVEL, VIEWS, compileLevel, Cube, Bot, PER_BLOCK, SPEED, parseCartridge })', { console });
 
 const course = compileLevel(LEVEL), bot = new Bot(course), ms = 1000 / 120;
 for (const s of LEVEL) assert(!s.view || VIEWS[s.view], `${s.name}: there is no view called ${s.view}`);
