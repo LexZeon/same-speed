@@ -110,3 +110,17 @@ kbd { font: inherit; font-weight: 700; border: 2px solid var(--ink); padding: 0 
   .forge-panel { padding: 14px 16px; }
   .forge-head h2 { font-size: 36px; }
 }
+
+
+/* 🟢 HOW IT WORKS: The camera lab changes only the view; it never changes runner physics or collisions. */
+.forge-camera { border: 2px solid var(--ink); padding: 14px; margin: 12px 0; }
+.forge-camera-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.forge-camera-head h3 { font-size: 23px; font-weight: 900; }
+.forge-camera-head p { font-size: 13px; max-width: 38em; }
+.forge-camera-presets { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+.forge-camera-presets button { padding: 7px 10px; border-width: 2px; }
+.forge-camera-sliders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; }
+.forge-camera-sliders label { display: grid; grid-template-columns: 105px minmax(50px, 1fr) 42px; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+.forge-camera-sliders input { width: 100%; min-width: 0; accent-color: var(--ink); }
+.forge-camera-sliders output { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .forge-camera-head { flex-direction: column; } .forge-camera-sliders { grid-template-columns: 1fr; } }
