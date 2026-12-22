@@ -1,5 +1,5 @@
 // 🟢 HOW IT WORKS: Forge edits a small grid and converts it into the same map format used by the main game.
- // 🟣 BEGINNER TIP: Each column is one block of track. The bottom row is the floor.
+// 🟣 BEGINNER TIP: Each column is one block of track. The bottom row is the floor.
 (() => {
   const $ = id => document.getElementById(id);
   const WIDTH = 24;
@@ -14,7 +14,6 @@
     front: { yaw: 236, pitch: 15, fov: 52, size: 3.8, up: 1.2, ahead: .3, lead: 2, need: 4, roll: 0 }
   };
   const cameraFields = ['yaw', 'pitch', 'fov', 'up', 'lead', 'roll'];
-  const cameraNumberFields = ['yaw', 'pitch', 'fov', 'size', 'up', 'ahead', 'lead', 'need', 'roll'];
   const cameraLimits = { yaw: [-180, 270], pitch: [0, 85], fov: [18, 112], up: [-1, 5], lead: [-5, 10], roll: [-45, 45] };
   const activeCamera = () => selectedZone ? selectedZone.camera : (window.forgeCamera || cameraPresets.side);
   const applyCamera = values => {
@@ -56,6 +55,7 @@
   // 🟢 HOW IT WORKS: Store a snapshot before each edit so Undo can restore the previous layout.
   const snapshot = () => JSON.stringify(map);
   const remember = () => { undo.push(snapshot()); if (undo.length > 60) undo.shift(); redo = []; };
+  // 🔴 DEBUG: Undo replaces the map object, so reconnect the selected zone by ID.
   const restore = value => { map = JSON.parse(value); map.cameraZones ||= []; selectedZone = selectedZone ? map.cameraZones.find(z => z.id === selectedZone.id) || null : null; draw(); refreshPreview(); };
   const setTool = next => {
     tool = next;
@@ -192,17 +192,12 @@
     const file = e.target.files && e.target.files[0]; if (!file) return;
     try {
       if (file.size > 1024 * 1024) throw Error('Cartridge is larger than the 1 MB safety limit.');
-      const cartridge = JSON.parse(await file.text()), incoming = cartridge.map;
-      if (cartridge.format !== 'same-speed-cartridge' || cartridge.version !== 1 || !incoming) throw Error('Unsupported .same cartridge version.');
-      const valid = a => Array.isArray(a) && a.every(n => Number.isInteger(n) && n >= 0 && n < WIDTH);
-      if (!Array.isArray(incoming.floor) || incoming.floor.length !== WIDTH || !incoming.floor.every(v => typeof v === 'boolean') || !valid(incoming.blocks) || !valid(incoming.spikes) || !valid(incoming.pads)) throw Error('Invalid tile layout.');
-      const zones = incoming.cameraZones || [];
-      if (!Array.isArray(zones) || zones.length > 24 || zones.some(z => !Number.isInteger(z.start) || !Number.isInteger(z.end) || z.start < 0 || z.end > WIDTH || z.start >= z.end || !z.camera || !cameraNumberFields.every(k => Number.isFinite(z.camera[k])) || (z.transition && !['smooth', 'cut'].includes(z.transition)))) throw Error('Invalid camera-zone data.');
-      // 🟢 HOW IT WORKS: Keep the previous browser save untouched; the imported cartridge opens as a separate workspace.
-      map = { floor: [...incoming.floor], blocks: [...incoming.blocks], spikes: [...incoming.spikes], pads: [...incoming.pads], cameraZones: zones.map((z, i) => ({ ...z, id: String(z.id || 'imported-' + i), camera: { ...cameraPresets.side, ...z.camera } })) };
+      // 🟢 HOW IT WORKS: The shared parser validates the file before it becomes the editor's map.
+      const imported = parseCartridge(await file.text(), WIDTH);
+      map = imported.map;
       selectedZone = null; $('forgeZonePanel').hidden = true; window.forgeCamera = null; undo = []; redo = [];
-      $('forgeLevelName').value = String(cartridge.name || 'Imported course').slice(0, 60);
-      $('forgeAuthor').value = String(cartridge.author || '').slice(0, 60);
+      $('forgeLevelName').value = imported.name;
+      $('forgeAuthor').value = imported.author;
       draw(); refreshPreview();
       $('forgeStatus').textContent = 'Imported as a separate workspace. Your previous browser save is untouched until you choose Save level.';
     } catch (error) { $('forgeStatus').textContent = 'Import failed: ' + error.message; }
