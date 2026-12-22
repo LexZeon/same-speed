@@ -268,12 +268,10 @@ function drawRunner(R, course, eye, r, darkAt, time) {
         ox = x; oy = yy;
       }
 
-      // 🟢 HOW IT WORKS: A compact green voxel lamp with a white center gives the antenna its neon identity.
-      // 🟣 BEGINNER TIP: Keep the green shell small; oversized layers look like blocks instead of glowing lights.
-      const green = [0.12, 1, 0.18];
-      const greenSize = .22 + pulse * .035;
-      R.add(BOX, ox, oy, z, greenSize, greenSize, greenSize, 0, 0, 0, 0, 0, 1, green);
-      R.add(BOX, ox, oy, z, .105 + pulse * .012, .105 + pulse * .012, .105 + pulse * .012, paper, 0, ink, .018);
+      // 🟢 HOW IT WORKS: Layered monochrome bulbs create a visible halo and a pulsing white center.
+      R.add(BOX, ox, oy, z, glowSize * 1.9, glowSize * 1.9, glowSize * 1.9, mix(ink, paper, .35 + pulse * .2));
+      R.add(BOX, ox, oy, z, glowSize * 1.35, glowSize * 1.35, glowSize * 1.35, paper);
+      R.add(BOX, ox, oy, z, .105 + pulse * .035, .105 + pulse * .035, .105 + pulse * .035, paper, 0, ink, .025);
     }
   }
 }
