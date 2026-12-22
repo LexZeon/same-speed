@@ -14,13 +14,15 @@ const BUFFER = 10, COYOTE = 4; // steps a press waits for the ground, and steps 
 
 // 🟢 HOW IT WORKS: Convert the readable character maps in level.js into fast lookup arrays for collision and drawing.
 function compileLevel(level) {
-  const c = { solid: [], spike: [], pad: [], blocks: [], sections: [], length: 0, finish: 0 };
+  const c = { solid: [], spike: [], pad: [], blocks: [], sections: [], cameraZones: [], length: 0, finish: 0 };
   let view = 'side', dark = 0, look = {}, x = 0;
   for (const s of level) {
     const rows = s.map.map(r => r.replace(/\|/g, '')), width = rows[0].length, floor = rows.length - 1;
     rows.forEach((r, i) => { if (r.length !== width) throw Error(`${s.name}: row ${i + 1} is ${r.length} long, row 1 is ${width}`); });
     view = s.view || view; dark = s.dark ?? dark; look = { ...look, ...s.look };
     c.sections.push({ name: s.name, view, dark, look, start: x, end: x + width });
+    // 🟢 HOW IT WORKS: Store camera zones in world coordinates so they work in preview and in a real race.
+    for (const zone of (s.cameraZones || [])) c.cameraZones.push({ ...zone, start: x + zone.start, end: x + zone.end });
     if (s.finish) c.finish = x + 4;
     for (let i = 0; i < width; i++) {
       const solid = c.solid[x + i] = [], spike = c.spike[x + i] = [];
