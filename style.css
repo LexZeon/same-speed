@@ -211,3 +211,26 @@ kbd { font: inherit; font-weight: 700; border: 2px solid var(--ink); padding: 0 
 .forge-project-fields label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; }
 .forge-project-fields input { width: min(220px, 42vw); min-width: 0; border: 2px solid var(--ink); border-radius: 0; padding: 7px 8px; background: #fff; }
 @media (max-width: 560px) { .forge-project-fields { flex-direction: column; } .forge-project-fields label { justify-content: space-between; } .forge-project-fields input { width: 62%; } }
+
+
+/* 🟢 HOW IT WORKS: Settings live in their own compact panel so the main menu stays focused on play. */
+.settings-panel { width: 100%; padding: 20px 24px 26px; overflow: auto; background: var(--paper); }
+.settings-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+.settings-head h2 { font-size: 42px; font-weight: 900; line-height: 1; margin: 5px 0 7px; }
+.settings-head p { font-size: 13px; }
+.settings-kicker { font-size: 10px !important; font-weight: 900; letter-spacing: .13em; }
+.settings-group { border-top: 3px solid var(--ink); padding: 12px 0 8px; }
+.settings-group h3 { font-size: 16px; font-weight: 900; margin-bottom: 7px; }
+.settings-help { font-size: 12px; margin: 0 0 8px; }
+.settings-switch { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; border-top: 1px solid #bbb; cursor: pointer; }
+.settings-switch span { display: grid; gap: 1px; }
+.settings-switch b { font-size: 14px; }
+.settings-switch small { font-size: 11px; color: #555; }
+.settings-switch input { width: 22px; height: 22px; flex: none; accent-color: var(--ink); }
+.settings-subrow { display: flex; align-items: center; gap: 12px; font-size: 13px; padding: 8px 0; }
+#fpsCounter { position: absolute; z-index: 4; top: 10px; right: 12px; padding: 4px 7px; border: 2px solid #000; background: #fff; color: #000; font: 800 11px/1.2 monospace; pointer-events: none; }
+@media (max-width: 820px) and (orientation: portrait) {
+  .settings-panel { padding: 15px 18px 24px; }
+  .settings-head h2 { font-size: 36px; }
+  .settings-switch { min-height: 46px; }
+}
