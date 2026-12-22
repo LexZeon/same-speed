@@ -16,7 +16,7 @@
 		B10000000000000000000002 /* GameModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameModel.swift; sourceTree = "<group>"; };
 		B10000000000000000000003 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
 		B10000000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		B10000000000000000000005 /* SameSpeedWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SameSpeedWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E10000000000000000000001 /* SameSpeedWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SameSpeedWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -30,7 +30,7 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		F10000000000000000000001 /* SameSpeedWatch */ = {isa = PBXNativeTarget; buildConfigurationList = G10000000000000000000002 /* Build configuration list for PBXNativeTarget "SameSpeedWatch" */; buildPhases = (H10000000000000000000001 /* Sources */, C10000000000000000000001 /* Frameworks */, I10000000000000000000001 /* Resources */, ); buildRules = (); dependencies = (); name = SameSpeedWatch; productName = SameSpeedWatch; productReference = B10000000000000000000005 /* SameSpeedWatch.app */; productType = "com.apple.product-type.application.watchapp2"; };
+		F10000000000000000000001 /* SameSpeedWatch */ = {isa = PBXNativeTarget; buildConfigurationList = G10000000000000000000002 /* Build configuration list for PBXNativeTarget "SameSpeedWatch" */; buildPhases = (H10000000000000000000001 /* Sources */, C10000000000000000000001 /* Frameworks */, I10000000000000000000001 /* Resources */, ); buildRules = (); dependencies = (); name = SameSpeedWatch; productName = SameSpeedWatch; productReference = E10000000000000000000001 /* SameSpeedWatch.app */; productType = "com.apple.product-type.application.watchapp2"; };
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
