@@ -22,6 +22,7 @@ var menu_index := 0
 var settings_items := ["STEADY CAMERA: ON", "FPS COUNTER: OFF", "BACK"]
 var settings_index := 0
 var practice_mode := false
+var practice_section_index := 0
 var steady_camera := true
 var show_fps := false
 var jump_held := false
@@ -89,9 +90,12 @@ func _compile_course() -> void:
 					course["pads"].append(world_col)
 			course["solid"].append(solids)
 			course["spikes"].append(spikes)
+		if section.get("finish", false):
+			course["finish"] = float(world_x + 4)
 		world_x += width
 	world_length = float(world_x)
-	course["finish"] = world_length - 8.0
+	if course["finish"] <= 0.0:
+		course["finish"] = world_length - 8.0
 	checkpoint_x = course["finish"] * 0.5
 	runner.reset()
 
@@ -121,6 +125,10 @@ func _process(delta: float) -> void:
 			runner.step(course, jump_held, jump_pressed)
 			jump_pressed = false
 			accumulator -= RunnerScript.FIXED_DT
+			if not practice_mode and not checkpoint_reached and runner.x >= checkpoint_x and not runner.dead:
+				checkpoint_reached = true
+				message = "CHECKPOINT REACHED"
+				message_timer = 1.5
 			_handle_runner_event()
 	else:
 		accumulator = 0.0
@@ -152,7 +160,10 @@ func _start_run(is_practice: bool) -> void:
 	practice_mode = is_practice
 	checkpoint_reached = false
 	attempt = 1
-	runner.reset()
+	var start_at := 0.0
+	if is_practice and practice_section_index >= 0 and practice_section_index < course["sections"].size():
+		start_at = float(course["sections"][practice_section_index]["start"])
+	runner.reset(start_at)
 	mode = "run"
 	message = "PRACTICE MODE" if is_practice else "START TO FINISH"
 	message_timer = 1.2
@@ -166,7 +177,11 @@ func _input(event: InputEvent) -> void:
 			if event.keycode == KEY_ESCAPE:
 				_back()
 			elif mode == "menu" or mode == "settings":
-				if event.keycode == KEY_UP:
+				if mode == "menu" and menu_index == 1 and event.keycode == KEY_LEFT:
+					practice_section_index = posmod(practice_section_index - 1, course["sections"].size())
+				elif mode == "menu" and menu_index == 1 and event.keycode == KEY_RIGHT:
+					practice_section_index = posmod(practice_section_index + 1, course["sections"].size())
+				elif event.keycode == KEY_UP:
 					_move_menu(-1)
 				elif event.keycode == KEY_DOWN:
 					_move_menu(1)
@@ -184,7 +199,11 @@ func _input(event: InputEvent) -> void:
 
 	elif event is InputEventJoypadButton:
 		if event.pressed:
-			if event.button_index == JOY_BUTTON_DPAD_UP:
+			if mode == "menu" and menu_index == 1 and event.button_index == JOY_BUTTON_DPAD_LEFT:
+				practice_section_index = posmod(practice_section_index - 1, course["sections"].size())
+			elif mode == "menu" and menu_index == 1 and event.button_index == JOY_BUTTON_DPAD_RIGHT:
+				practice_section_index = posmod(practice_section_index + 1, course["sections"].size())
+			elif event.button_index == JOY_BUTTON_DPAD_UP:
 				_move_menu(-1)
 			elif event.button_index == JOY_BUTTON_DPAD_DOWN:
 				_move_menu(1)
@@ -303,8 +322,13 @@ func _draw_menu(fg: Color, soft: Color) -> void:
 		var y := 342.0 + float(i) * 58.0
 		var selected := i == menu_index
 		if selected:
-			draw_rect(Rect2(60, y - 32, 420, 46), fg)
-		draw_string(ThemeDB.fallback_font, Vector2(82, y), menu_items[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 23, bg_color(fg) if selected else fg)
+			draw_rect(Rect2(60, y - 32, 540, 46), fg)
+		var label := menu_items[i]
+		if i == 1:
+			label = "PRACTICE  —  SECTION %02d" % (practice_section_index + 1)
+		draw_string(ThemeDB.fallback_font, Vector2(82, y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, bg_color(fg) if selected else fg)
+	if menu_index == 1:
+		draw_string(ThemeDB.fallback_font, Vector2(625, 370), "LEFT / RIGHT TO CHOOSE", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, soft)
 	draw_string(ThemeDB.fallback_font, Vector2(62, 520), "D-PAD / LEFT STICK  SELECT     CROSS  CONFIRM", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, soft)
 	draw_string(ThemeDB.fallback_font, Vector2(730, 520), "BEST  %d%%" % best_percent, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, fg)
 
@@ -324,7 +348,6 @@ func _draw_game(fg: Color, soft: Color, dark: bool) -> void:
 	var start_col := int(floor(camera_x)) - 1
 	var end_col := int(ceil(camera_x + SCREEN_W / TILE)) + 1
 	var floor_y := FLOOR_SCREEN_Y
-	draw_line(Vector2(0, floor_y), Vector2(SCREEN_W, floor_y), soft, 2.0)
 	for col in range(max(0, start_col), min(course["solid"].size(), end_col)):
 		var screen_x := (float(col) - camera_x) * TILE
 		for platform in course["solid"][col]:
