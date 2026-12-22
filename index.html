@@ -41,7 +41,10 @@
   </div>
 
   <div id="home">
-    <button class="cell pick" id="solo"><b>Start to finish</b><span>One hit and you start over.</span></button>
+    <div class="solo-row">
+      <button class="cell pick" id="solo"><b>Start to finish</b><span>One hit and you start over.</span></button>
+      <button class="checkpoint-toggle" id="checkpointToggle" type="button" aria-pressed="true" aria-label="Checkpoint on">Checkpoint ON</button>
+    </div>
     <button class="cell pick" id="local"><b>Race on this screen</b><span>Black box against red box.</span></button>
     <button class="cell pick" id="online"><b>Race online</b><span>Send a link. Up to four boxes.</span></button>
     <button class="cell pick" id="openForge"><b>Forge</b><span>Build, experiment and playtest your own levels.</span></button>
