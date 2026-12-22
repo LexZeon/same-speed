@@ -43,6 +43,7 @@
     <button class="cell pick" id="solo"><b>Start to finish</b><span>One hit and you start over.</span></button>
     <button class="cell pick" id="local"><b>Race on this screen</b><span>Black box against red box.</span></button>
     <button class="cell pick" id="online"><b>Race online</b><span>Send a link. Up to four boxes.</span></button>
+    <button class="cell pick" id="openForge"><b>Forge</b><span>Build, experiment and playtest your own levels.</span></button>
     <div class="cell opts">
       <p><kbd>Space</kbd>, click or tap to jump. Hold to keep jumping.</p>
       <label><input type="checkbox" id="practice"> Practice: a crash only costs you this section</label>
@@ -71,6 +72,28 @@
     </div>
     <div class="cell"><p id="netNote" role="status"></p><button class="plain" id="back">Back</button></div>
   </div>
+  <section id="forge" hidden class="forge-panel">
+    <div class="forge-head">
+      <div><p class="forge-kicker">SAME SPEED WORKSHOP</p><h2>Forge</h2><p>Build a course, then try it with the real game physics.</p></div>
+      <button class="plain" id="forgeBack">Back</button>
+    </div>
+    <div class="forge-tools" aria-label="Building tools">
+      <button class="solid forge-tool active" data-tool="floor">Floor</button>
+      <button class="plain forge-tool" data-tool="block">Block</button>
+      <button class="plain forge-tool" data-tool="spike">Spike</button>
+      <button class="plain forge-tool" data-tool="pad">Jump pad</button>
+      <button class="plain forge-tool" data-tool="erase">Erase</button>
+    </div>
+    <p class="forge-help" id="forgeHelp">Floor: tap a floor tile to make a gap or restore it.</p>
+    <div class="forge-board-wrap"><div id="forgeBoard" class="forge-board" role="group" aria-label="24-column level editor"></div></div>
+    <div class="forge-actions">
+      <button class="plain" id="forgeUndo">Undo</button><button class="plain" id="forgeRedo">Redo</button>
+      <button class="plain" id="forgeClear">Clear</button><button class="solid" id="forgeSave">Save level</button>
+      <button class="solid" id="forgePlay">▶ Playtest</button>
+    </div>
+    <p class="forge-status" id="forgeStatus" role="status">Your changes are saved in this browser when you press Save level.</p>
+    <p class="forge-tip">Beginner tip: the bottom row is the running surface. Add blocks and hazards above it. Playtest often!</p>
+  </section>
 </aside>
 
 <script src="js/level.js"></script>
@@ -80,5 +103,6 @@
 <script src="js/sound.js"></script>
 <script src="js/online.js"></script>
 <script src="js/game.js"></script>
+<script src="js/forge.js"></script>
 </body>
 </html>
