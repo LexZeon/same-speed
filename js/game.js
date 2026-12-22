@@ -13,6 +13,8 @@ let state = 'run';
 let checkpointReached = false;
 const checkpointAt = () => course.finish / 2;      // run, count, paused, over
 let runners = [], mine = [], clock = 0, count = 0, tries = 1, spare = 0, time = 0, last = 0, detail = 1, slow = 0, pace = .016, paceBefore = 0, capped = false, room = null, results = [];
+let fpsFrames = 0, fpsElapsed = 0;
+const gamepadActive = [false, false];
 const keys = [{ hold: 0, press: false }, { hold: 0, press: false }];
 const clockTime = ticks => (ticks * DT).toFixed(2) + ' s';
 
@@ -170,10 +172,22 @@ function openRoom(code) {
 
 // ---- drawing
 
+function pollControllers() {
+  const pads = saved.controller && mode !== 'demo' && (state === 'run' || state === 'count') && navigator.getGamepads ? [...navigator.getGamepads()].filter(p => p && p.connected).sort((a, b) => a.index - b.index) : [];
+  for (let slot = 0; slot < keys.length; slot++) {
+    const pad = mode === 'local' ? pads[slot] : slot === 0 ? pads[0] : null;
+    const buttons = pad?.buttons || [];
+    const pressed = !!(buttons[0]?.pressed || buttons[12]?.pressed);
+    if (pressed !== gamepadActive[slot]) { gamepadActive[slot] = pressed; if (pressed) down(slot); else up(slot); }
+  }
+}
 function frame(now) {
   requestAnimationFrame(frame);
   const real = Math.max(0, (now - last) / 1000), dt = Math.min(mode === 'online' ? 1 : .1, real); last = now;
   if (document.hidden) return;
+  pollControllers();
+  fpsFrames++; fpsElapsed += real;
+  if (fpsElapsed >= .5) { $('fpsCounter').textContent = 'FPS: ' + Math.round(fpsFrames / fpsElapsed); $('fpsCounter').hidden = !saved.fps; fpsFrames = 0; fpsElapsed = 0; }
   // A slow device gets a softer picture, not a slower game. If softer does not help, the screen is capped, so go back to sharp.
   if (real < .1) pace += (real - pace) * .05;
   slow = pace > .024 ? slow + 1 : 0;
@@ -224,7 +238,7 @@ const down = i => { Sound.wake(); keys[i].hold++; keys[i].press = true; };
 const up = i => { keys[i].hold = Math.max(0, keys[i].hold - 1); };
 const held = new Map();
 addEventListener('keydown', e => {
-  if (mode === 'demo' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!saved.keyboard || mode === 'demo' || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); return pause(); }
   if (state === 'paused' || !$('card').hidden) return; // the card's own buttons use the keyboard
   if (e.code === 'KeyR' && mode === 'solo') return begin('solo');
@@ -233,7 +247,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (held.has(e.code)) { up(held.get(e.code)); held.delete(e.code); } });
 $('view').addEventListener('pointerdown', e => {
-  if (mode === 'demo' || held.has(e.pointerId) || e.button > 0) return;
+  if (!saved.touch || mode === 'demo' || held.has(e.pointerId) || e.button > 0) return;
   e.preventDefault();
   // 🟢 HOW IT WORKS: The upper half belongs to Player 2; the lower half belongs to Player 1.
   const i = mode === 'local' ? (e.offsetY < $('view').clientHeight / 2 ? 1 : 0) : 0;
@@ -241,24 +255,29 @@ $('view').addEventListener('pointerdown', e => {
 });
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => { if (held.has(e.pointerId)) { up(held.get(e.pointerId)); held.delete(e.pointerId); } });
 $('view').addEventListener('contextmenu', e => e.preventDefault());
-const letGo = () => { held.clear(); for (const k of keys) k.hold = 0; if ((mode === 'solo' || mode === 'local') && (state === 'run' || state === 'count')) pause(); };
+const letGo = () => { held.clear(); for (const k of keys) k.hold = 0; gamepadActive.fill(false); if ((mode === 'solo' || mode === 'local') && (state === 'run' || state === 'count')) pause(); };
 addEventListener('blur', letGo); document.addEventListener('visibilitychange', () => document.hidden && letGo());
 
 // ---- menu
 
-function show(part) { $('home').hidden = part !== 'home'; $('lobby').hidden = part !== 'lobby'; $('forge').hidden = part !== 'forge'; $('dlc').hidden = part !== 'dlc'; $('noRoom').hidden = false; $('inRoom').hidden = true; $('netNote').textContent = ''; }
+function show(part) { $('home').hidden = part !== 'home'; $('settings').hidden = part !== 'settings'; $('lobby').hidden = part !== 'lobby'; $('forge').hidden = part !== 'forge'; $('dlc').hidden = part !== 'dlc'; $('noRoom').hidden = false; $('inRoom').hidden = true; $('netNote').textContent = ''; }
 saved.calm ??= matchMedia('(prefers-reduced-motion: reduce)').matches; saved.sound ??= true;
+saved.fps ??= false; saved.keyboard ??= true; saved.touch ??= true; saved.controller ??= false;
 $('from').append(...course.sections.slice(0, -1).map((s, i) => new Option(`${i + 1}. ${s.name}`, i)));
 const options = () => {
   $('practice').checked = !!saved.practice; $('calm').checked = !!saved.calm; $('sound').checked = !!saved.sound;
+  $('fps').checked = !!saved.fps; $('keyboard').checked = !!saved.keyboard; $('touch').checked = !!saved.touch; $('controller').checked = !!saved.controller;
+  $('fpsCounter').hidden = !saved.fps;
   saved.checkpointOn ??= true;
   $('checkpointToggle').textContent = `Checkpoint ${saved.checkpointOn ? 'ON' : 'OFF'}`;
   $('checkpointToggle').setAttribute('aria-pressed', String(!!saved.checkpointOn));
   $('checkpointToggle').setAttribute('aria-label', `Checkpoint ${saved.checkpointOn ? 'on' : 'off'}`);
   $('from').value = saved.from || 0; $('fromRow').hidden = !saved.practice; Sound.set(!!saved.sound); store();
 };
-for (const id of ['practice', 'calm', 'sound']) $(id).onchange = e => { saved[id] = e.target.checked; options(); };
+for (const id of ['practice', 'calm', 'sound', 'fps', 'keyboard', 'touch', 'controller']) $(id).onchange = e => { saved[id] = e.target.checked; options(); };
 $('from').onchange = e => { saved.from = +e.target.value; store(); };
+$('openSettings').onclick = () => show('settings');
+$('settingsBack').onclick = () => show('home');
 $('checkpointToggle').onclick = () => { saved.checkpointOn = !(saved.checkpointOn !== false); options(); };
 $('solo').onclick = () => { Sound.wake(); begin('solo'); };
 $('local').onclick = () => { Sound.wake(); begin('local', [0, 1]); };
