@@ -63,6 +63,36 @@ jobs:
           chmod +x "$EDITOR"
           "$EDITOR" --headless --editor --path ports/ps-vita/godot --quit
 
+      - name: Run headless gameplay smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          EDITOR="$(find /tmp/godot4vita -type f -name 'Godot4Vita*' -print -quit)"
+          chmod +x "$EDITOR"
+          set +e
+          "$EDITOR" --headless --path ports/ps-vita/godot --quit-after 5 2>&1 | tee /tmp/vita-smoke.log
+          STATUS=${PIPESTATUS[0]}
+          set -e
+          if [ "$STATUS" -ne 0 ] || grep -E "SCRIPT ERROR|Parse Error|Failed to load script" /tmp/vita-smoke.log; then
+            echo "Godot gameplay smoke test failed."
+            exit 1
+          fi
+
+      - name: Verify generated LiveArea image dimensions
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          root = Path("ports/ps-vita/godot/assets/livearea")
+          expected = {"icon0.png": (128, 128), "bg0.png": (840, 500), "startup.png": (280, 158)}
+          for name, size in expected.items():
+              image = Image.open(root / name)
+              assert image.size == size, f"{name}: got {image.size}, expected {size}"
+              assert image.mode == "P", f"{name}: expected indexed palette PNG"
+              print(f"PASS {name}: {image.size}, indexed palette")
+          PY
+
       - name: Export PS Vita VPK
         shell: bash
         run: |
