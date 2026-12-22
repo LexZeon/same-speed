@@ -23,7 +23,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if game == null:
 		return
-	visible = bool(game.use_3d_view)
+	visible = bool(game.use_3d_view) and game.mode != "menu" and game.mode != "settings"
 	if not visible:
 		return
 	var x := float(game.runner.x)
