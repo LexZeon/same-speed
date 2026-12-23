@@ -4,10 +4,10 @@
 
 Same Speed is a browser-based precision runner built around one unusual rule: the player moves at a constant **10 blocks per second**, while the camera, environment, and visual effects make that motion feel faster and more intense.
 
-This is **Same Speed: Community Edition**, maintained as **Wonka's community development fork** of [LexZeon's original Same Speed project](https://github.com/LexZeon/same-speed). It preserves the original game's core idea and upstream credits while providing a place for community-focused improvements, experiments, documentation, accessibility, and future gameplay.
+This is **Same Speed: Community Edition**, developed and maintained by **Wonka15**, with **LexZeon as cofounder and codeveloper**. The project builds on the original Same Speed work and continues to preserve its history and credits while providing a home for community-focused improvements, experiments, documentation, accessibility, and future gameplay.
 
 <p align="center">
-  <a href="https://lexzeon.github.io/same-speed/"><strong>▶ Play the original game</strong></a>
+  <a href="https://wonka15.github.io/same-speed/"><strong>▶ Play Community Edition</strong></a>
 </p>
 
 ![Same Speed: Community Edition cover art](assets/same-speed-community-edition-cover.png)
@@ -69,7 +69,7 @@ See [ITCH-IO-RELEASE.md](ITCH-IO-RELEASE.md) for the draft store description, br
 
 The **Forge** button opens a beginner-friendly level-building sandbox. Place and erase floor gaps, blocks, spikes, and jump pads on a 24-column grid. Undo and redo edits, save the layout in the current browser, and playtest it with the same physics and rendering loop as the main game.
 
-Forge is an early editor: levels are currently saved locally in the browser, and sharing/exporting levels is not implemented yet.
+Forge supports camera zones, live camera previews, undo/redo, browser saves, and versioned `.same` cartridge export/import. Browser saves stay on the current device; export a cartridge to move or share a level. Imported cartridges open as a separate workspace and do not replace the current save until you choose **Save level**.
 
 ## Ports and platform editions
 
@@ -94,7 +94,9 @@ Both ports are **experimental projects**, not released builds. Their branches ar
 | `js/stage.js` | Camera behaviour, visual effects, and world composition |
 | `js/sound.js` | Generated music and sound effects |
 | `js/online.js` | PeerJS room and multiplayer communication |
-| `js/game.js` | Main game loop, input, menus, and game modes |
+| `js/game.js` | Main game loop, input, menus, settings, and game modes |
+| `js/forge.js` | Level editor, camera zones, `.same` cartridge import/export, and playtest preview |
+| `js/cartridge.js` | Standalone `.same` file validation, safe to test without a browser |
 | `test.js` | Automated simulation and level-fairness checks |
 | `GAME-VISION.md` | Creative direction and possible future content |
 | `AGENTS.md` | Project rules and guidance for AI coding assistants |
@@ -146,15 +148,19 @@ For changes to movement, collisions, camera effects, or multiplayer, describe th
 
 ## Credits and origins
 
-This fork builds on the work in [LexZeon's original repository](https://github.com/LexZeon/same-speed).
+Same Speed began as a collaboration between Wonka15 and LexZeon. The project continues as a collaborative effort, with both founders' contributions and the project's development history acknowledged.
 
-- **Wonka** — original game concept and creative direction.
-- **LexZeon** — original project implementation and hosting.
+- **Wonka15** — cofounder, codeveloper, project owner, original game concept, and creative direction.
+- **LexZeon** — cofounder and codeveloper; original project contributions, AI workflow, and hosting work.
 - **Claude by Anthropic** — AI-assisted implementation of the original project.
 - **Daniel Davis** — inspiration for the idea of making motion feel faster without changing its actual speed; not a project contributor.
 - **Rika** — helped shape early mode-planning discussions.
 
 Please retain upstream attribution when redistributing or adapting this project.
+
+## Repository ownership
+
+GitHub repository ownership was transferred from **LexZeon** to **Wonka15** on **December 22, 2026**. This records the repository's administrative ownership change; the project's original history, contributors, and applicable license and copyright notices remain acknowledged.
 
 ## Licensing and third-party notices
 
@@ -163,6 +169,15 @@ The repository's existing [MIT License](LICENSE) is retained from the upstream p
 Third-party components have their own terms. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the current dependency and font references.
 
 The MIT license for the project code does not replace the separate license terms for third-party fonts or components. Check the relevant upstream notices before redistributing bundled or modified third-party assets.
+
+## Keeping the game running
+
+The game is a static site and needs no regular server process. It stays online while the repository and its GitHub Pages setting remain available.
+
+- Merging a pull request into the Pages publishing branch updates the live site after GitHub Pages finishes deploying.
+- If a deployment fails, check the repository's **Actions** tab and open the failed Pages run.
+- If online rooms stop connecting, inspect `js/online.js` and the PeerJS service first. Solo and local modes do not require PeerJS.
+- Only the repository owner can change repository ownership or invite collaborators with the required permissions.
 
 ## Project direction
 
