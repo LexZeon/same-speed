@@ -4,7 +4,7 @@
 
 Same Speed is a browser-based precision runner built around one unusual rule: the player moves at a constant **10 blocks per second**, while the camera, environment, and visual effects make that motion feel faster and more intense.
 
-This is **Same Speed: Community Edition**, maintained as **Wonka's community development fork** of [LexZeon's original Same Speed project](https://github.com/LexZeon/same-speed). It preserves the original game's core idea and upstream credits while providing a place for community-focused improvements, experiments, documentation, accessibility, and future gameplay.
+This is **Same Speed: Community Edition**, developed and maintained by **Wonka15**, with **LexZeon as cofounder and codeveloper**. The project builds on the original Same Speed work and continues to preserve its history and credits while providing a home for community-focused improvements, experiments, documentation, accessibility, and future gameplay.
 
 <p align="center">
   <a href="https://wonka15.github.io/same-speed/"><strong>▶ Play Community Edition</strong></a>
@@ -149,15 +149,19 @@ For changes to movement, collisions, camera effects, or multiplayer, describe th
 
 ## Credits and origins
 
-This fork builds on the work in [LexZeon's original repository](https://github.com/LexZeon/same-speed).
+Same Speed began with the work in [LexZeon's original repository](https://github.com/LexZeon/same-speed). The project continues as a collaborative effort, with both founders' contributions and the project's development history acknowledged.
 
-- **Wonka** — original game concept and creative direction.
-- **LexZeon** — ran the AI and hosts the game.
+- **Wonka15** — cofounder, codeveloper, project owner, original game concept, and creative direction.
+- **LexZeon** — cofounder and codeveloper; original project contributions, AI workflow, and hosting work.
 - **Claude by Anthropic** — AI-assisted implementation of the original project.
 - **Daniel Davis** — inspiration for the idea of making motion feel faster without changing its actual speed; not a project contributor.
 - **Rika** — helped shape early mode-planning discussions.
 
 Please retain upstream attribution when redistributing or adapting this project.
+
+## Repository ownership
+
+GitHub repository ownership was transferred from **LexZeon** to **Wonka15** on **December 22, 2026**. This records the repository's administrative ownership change; the project's original history, contributors, and applicable license and copyright notices remain acknowledged.
 
 ## Licensing and third-party notices
 
