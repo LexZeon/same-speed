@@ -1,6 +1,6 @@
 # Same Speed: Community Edition — itch.io release notes
 
-> Release-preparation document. The store page and paid DLC are not live yet.
+> Release-preparation document. Nothing is published or uploaded automatically.
 
 ## Short description
 
@@ -46,6 +46,21 @@ Read the track, time your jumps, and learn to trust the rhythm—not your eyes.
 - **Recommended:** a recent version of Chrome, Firefox, Safari, or Edge with WebGL 2 enabled.
 - The game is built with plain HTML, CSS, and JavaScript; no installation is required to play the browser version.
 
+## Preparing the upload
+
+The repository includes a manual GitHub Actions workflow named **Prepare itch.io HTML5 package**.
+
+1. Open the repository's **Actions** tab.
+2. Select **Prepare itch.io HTML5 package**.
+3. Choose **Run workflow** and keep the branch set to `main`.
+4. Wait for the workflow to finish. It runs `node test.js` before packaging.
+5. Open the completed run and download the artifact named `same-speed-itchio-release-candidate`.
+6. Inside the downloaded artifact:
+   - Upload `same-speed-community-edition-html5.zip` as the playable HTML5 game.
+   - Use `same-speed-itchio-store-cover.png` as the separate store-page cover image.
+
+The ZIP is arranged with `index.html` at its root, alongside `style.css`, the `js/` folder, and the required license notices. Do not unzip it before uploading to itch.io. The workflow only creates a downloadable artifact; it does not publish to itch.io or change the live GitHub Pages site.
+
 ## Planned optional DLC
 
 A separate pack of five exclusive bonus levels is planned for **US$5**, as one purchase. The in-game DLC panel is currently a coming-soon preview. Do not list the pack as available or accept payment until the levels, checkout, purchase verification, and delivery have been tested.
@@ -62,7 +77,7 @@ Please preserve the original creator's attribution when redistributing or adapti
 
 - [ ] Confirm the collaborators' written agreement on ownership, store account control, revenue split, costs, and support responsibilities.
 - [ ] Confirm the current MIT license and all third-party asset/font notices are included in the release.
-- [ ] Run `node test.js` and confirm it ends with `ok`.
+- [ ] Run the package workflow on `main` and confirm it ends successfully.
 - [ ] Test the uploaded ZIP on itch.io, not only from GitHub Pages.
 - [ ] Confirm `index.html` is at the ZIP root.
 - [ ] Test keyboard, mouse, and touch input.
@@ -71,7 +86,7 @@ Please preserve the original creator's attribution when redistributing or adapti
 - [ ] Test local race and online room creation/joining.
 - [ ] Check browser console errors and external resource loading.
 - [ ] Confirm the game pauses safely when the browser tab loses focus.
-- [ ] Add final screenshots and a cover image made from project-owned or properly licensed artwork.
+- [ ] Add final screenshots and the approved cover image to the itch.io page.
 - [ ] Publish the DLC only after purchase verification and in-game unlocking work end to end.
 
 ## Important release distinction
