@@ -8,7 +8,6 @@ This is **Same Speed: Community Edition**, developed and maintained by **Wonka15
 
 <p align="center">
   <a href="https://wonka15.github.io/same-speed/"><strong>▶ Play Community Edition</strong></a>
-  · <a href="https://lexzeon.github.io/same-speed/">Original upstream game</a>
 </p>
 
 ![Same Speed: Community Edition cover art](assets/same-speed-community-edition-cover.png)
@@ -149,7 +148,7 @@ For changes to movement, collisions, camera effects, or multiplayer, describe th
 
 ## Credits and origins
 
-Same Speed began with the work in [LexZeon's original repository](https://github.com/LexZeon/same-speed). The project continues as a collaborative effort, with both founders' contributions and the project's development history acknowledged.
+Same Speed began as a collaboration between Wonka15 and LexZeon. The project continues as a collaborative effort, with both founders' contributions and the project's development history acknowledged.
 
 - **Wonka15** — cofounder, codeveloper, project owner, original game concept, and creative direction.
 - **LexZeon** — cofounder and codeveloper; original project contributions, AI workflow, and hosting work.
